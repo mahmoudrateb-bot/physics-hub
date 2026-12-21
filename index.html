@@ -481,11 +481,6 @@
       letter-spacing: 0.01em;
     }
 
-    .badge-local {
-      background-color: var(--local-bg);
-      color: var(--local-fg);
-    }
-
     .badge-external {
       background-color: var(--ext-bg);
       color: var(--ext-fg);
@@ -1166,13 +1161,15 @@
         stageBadge.className = 'badge badge-stage';
         stageBadge.textContent = lesson.stage || 'فيزياء 2 ثانوي بكالوريا';
 
-        var typeBadge = document.createElement('span');
-        typeBadge.className = 'badge ' + (external ? 'badge-external' : 'badge-local');
-        var sourceLabel = lesson.source ? ' • ' + lesson.source : '';
-        typeBadge.textContent = external ? ('رابط خارجي' + sourceLabel) : 'محلي • أوفلاين';
-
         top.appendChild(stageBadge);
-        top.appendChild(typeBadge);
+
+        if (external) {
+          var typeBadge = document.createElement('span');
+          typeBadge.className = 'badge badge-external';
+          var sourceLabel = lesson.source ? ' • ' + lesson.source : '';
+          typeBadge.textContent = 'رابط خارجي' + sourceLabel;
+          top.appendChild(typeBadge);
+        }
 
         // العنوان والوصف
         var title = document.createElement('h3');
@@ -1183,7 +1180,7 @@
         desc.className = 'card-desc';
         desc.textContent = lesson.description || (external
           ? 'محاكاة خارجية تفتح مباشرة في نافذة جديدة عند توفر الإنترنت.'
-          : 'محاكاة تفاعلية محفوظة محلياً للعمل أوفلاين أثناء الشرح.');
+          : 'محاكاة تفاعلية للدرس.');
 
         // زر الإجراء
         var footer = document.createElement('div');
