@@ -1,0 +1,21 @@
+{
+  "name": "مكتبة محاكيات الفيزياء والعلوم",
+  "short_name": "محاكيات العلوم",
+  "description": "تطبيق ويب أوفلاين لعرض محاكيات دروس العلوم والفيزياء التفاعلية أثناء الشرح.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#081c22",
+  "theme_color": "#0b252c",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

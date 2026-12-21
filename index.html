@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="مكتبة محاكيات الفيزياء والعلوم التفاعلية للعمل أوفلاين أثناء الشرح في الفصل وعبر Zoom.">
+  <meta name="theme-color" content="#0b252c" id="themeColorMeta">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="محاكيات العلوم">
+  <title>مكتبة محاكيات الفيزياء والعلوم</title>
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="apple-touch-icon" href="./icon.svg">
+
+  <!-- خط Amiri الأكاديمي — مع بديل آمن من النظام عند عدم توفر الإنترنت -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+
+  <!-- استعادة المظهر المحفوظ فوراً لمنع وميض الشاشة عند التحميل -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('physics-hub-theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.setAttribute('data-theme', saved);
+          var meta = document.getElementById('themeColorMeta');
+          if (meta) meta.setAttribute('content', saved === 'light' ? '#f4f1ea' : '#0b252c');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <style>
+    /* =========================================
+       1. المتغيرات اللونية والخطوط (Dark / Light)
+       ========================================= */
+    :root {
+      --font-academic: 'Amiri', 'Traditional Arabic', 'Times New Roman', 'DejaVu Serif', Georgia, serif;
+      --font-ui: 'Segoe UI', Tahoma, Arial, system-ui, -apple-system, sans-serif;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-pill: 999px;
+      --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.22);
+      --transition-fast: 0.18s ease;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #081c22;
+      --bg-header: #0b252c;
+      --bg-elevated: #0f2f38;
+      --bg-soft: #153c46;
+      --border: rgba(212, 146, 98, 0.22);
+      --border-strong: rgba(212, 146, 98, 0.55);
+      --text: #f3efe6;
+      --text-muted: #a3babf;
+      --accent: #d48a5c;
+      --accent-hover: #e39b6e;
+      --accent-soft: rgba(212, 146, 98, 0.16);
+      --accent-btn-bg: #d48a5c;
+      --accent-btn-text: #081c22;
+      --local-fg: #54ccb4;
+      --local-bg: rgba(46, 166, 143, 0.16);
+      --ext-fg: #7ec0f2;
+      --ext-bg: rgba(106, 169, 217, 0.16);
+      --warn-bg: rgba(212, 146, 98, 0.14);
+      --warn-fg: #f0bc93;
+      --focus-ring: rgba(212, 146, 98, 0.45);
+    }
+
+    html[data-theme="light"] {
+      --bg: #f4f1ea;
+      --bg-header: #ebe5d9;
+      --bg-elevated: #ffffff;
+      --bg-soft: #e9e2d4;
+      --border: rgba(13, 47, 56, 0.14);
+      --border-strong: rgba(158, 88, 47, 0.5);
+      --text: #0d2a32;
+      --text-muted: #4b656c;
+      --accent: #9e582f;
+      --accent-hover: #834724;
+      --accent-soft: rgba(158, 88, 47, 0.11);
+      --accent-btn-bg: #9e582f;
+      --accent-btn-text: #ffffff;
+      --local-fg: #146b5c;
+      --local-bg: rgba(20, 107, 92, 0.11);
+      --ext-fg: #1c5b8c;
+      --ext-bg: rgba(28, 91, 140, 0.11);
+      --warn-bg: rgba(158, 88, 47, 0.1);
+      --warn-fg: #7a401f;
+      --shadow-card: 0 6px 20px rgba(13, 42, 50, 0.08);
+      --focus-ring: rgba(158, 88, 47, 0.32);
+    }
+
+    /* =========================================
+       2. التنسيق العام
+       ========================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-ui);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    button, input, a {
+      font-family: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    a:focus-visible,
+    .lesson-card:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .svg-icon {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* =========================================
+       3. الشريط العلوي (Header)
+       ========================================= */
+    .site-header {
+      background-color: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 0;
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 13px;
+      flex-shrink: 0;
+      display: block;
+      border: 1px solid var(--border-strong);
+      background: #0b252c;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-family: var(--font-academic);
+      font-size: clamp(1.45rem, 2.5vw, 1.95rem);
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--text);
+    }
+
+    .brand-subtitle {
+      margin: 2px 0 0;
+      font-family: var(--font-academic);
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 0.82rem;
+      font-weight: 600;
+      background-color: var(--local-bg);
+      color: var(--local-fg);
+      border: 1px solid transparent;
+    }
+
+    .status-pill.is-offline {
+      background-color: var(--warn-bg);
+      color: var(--warn-fg);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: currentColor;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background-color: var(--bg-elevated);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .icon-btn:hover {
+      background-color: var(--bg-soft);
+      border-color: var(--border-strong);
+    }
+
+    .icon-btn.btn-install {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--border-strong);
+    }
+
+    html[data-theme="dark"] .icon-moon,
+    html[data-theme="light"] .icon-sun {
+      display: none;
+    }
+
+    /* تنبيه فتح الملف مباشرة بدون خادم */
+    .notice-banner {
+      margin-top: 18px;
+      padding: 13px 16px;
+      border-radius: var(--radius-md);
+      background-color: var(--warn-bg);
+      border: 1px solid var(--border-strong);
+      color: var(--warn-fg);
+      font-size: 0.92rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    /* =========================================
+       4. شريط البحث والتصفية
+       ========================================= */
+    .controls {
+      margin: 26px 0 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .search-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .search-icon {
+      position: absolute;
+      inset-inline-start: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--accent);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 13px 44px 13px 42px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background-color: var(--bg-elevated);
+      color: var(--text);
+      font-size: 1rem;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--focus-ring);
+    }
+
+    .clear-search {
+      position: absolute;
+      inset-inline-end: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background-color: var(--bg-soft);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+    }
+
+    .results-count {
+      font-family: var(--font-academic);
+      font-size: 1.08rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 15px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background-color: var(--bg-elevated);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .filter-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .filter-pill.is-active {
+      background-color: var(--accent-btn-bg);
+      color: var(--accent-btn-text);
+      border-color: var(--accent-btn-bg);
+    }
+
+    .pill-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: var(--radius-pill);
+      font-size: 0.76rem;
+      background-color: var(--bg-soft);
+      color: var(--text);
+    }
+
+    .filter-pill.is-active .pill-count {
+      background-color: rgba(0, 0, 0, 0.18);
+      color: var(--accent-btn-text);
+    }
+
+    /* =========================================
+       5. شبكة بطاقات الدروس
+       ========================================= */
+    main {
+      flex: 1;
+      padding-bottom: 48px;
+    }
+
+    .lessons-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 18px;
+    }
+
+    .lesson-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      padding: 20px;
+      border-radius: var(--radius-lg);
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
+      cursor: pointer;
+      transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .lesson-card.is-external {
+      border-top-color: var(--ext-fg);
+    }
+
+    .lesson-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .badge-local {
+      background-color: var(--local-bg);
+      color: var(--local-fg);
+    }
+
+    .badge-external {
+      background-color: var(--ext-bg);
+      color: var(--ext-fg);
+    }
+
+    .badge-stage {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .card-title {
+      margin: 0 0 8px;
+      font-family: var(--font-academic);
+      font-size: 1.4rem;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--text);
+    }
+
+    .card-desc {
+      margin: 0 0 18px;
+      font-family: var(--font-academic);
+      font-size: 1.07rem;
+      line-height: 1.65;
+      color: var(--text-muted);
+      flex: 1;
+    }
+
+    .card-footer {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .card-action {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .card-action-local {
+      background-color: var(--accent-btn-bg);
+      color: var(--accent-btn-text);
+    }
+
+    .card-action-local:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .card-action-external {
+      background-color: var(--ext-bg);
+      color: var(--ext-fg);
+      border-color: rgba(106, 169, 217, 0.35);
+    }
+
+    .card-action-external:hover {
+      border-color: var(--ext-fg);
+    }
+
+    /* حالات فارغة / خطأ */
+    .state-box {
+      padding: 48px 22px;
+      text-align: center;
+      border-radius: var(--radius-lg);
+      background-color: var(--bg-elevated);
+      border: 1px dashed var(--border-strong);
+    }
+
+    .state-box h3 {
+      margin: 0 0 8px;
+      font-family: var(--font-academic);
+      font-size: 1.45rem;
+      color: var(--text);
+    }
+
+    .state-box p {
+      margin: 0 auto 18px;
+      max-width: 520px;
+      font-family: var(--font-academic);
+      font-size: 1.08rem;
+      color: var(--text-muted);
+    }
+
+    /* =========================================
+       6. عارض المحاكاة المدمج (Fullscreen Viewer)
+       ========================================= */
+    .viewer {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg);
+    }
+
+    .viewer-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px;
+      min-height: 58px;
+      background-color: var(--bg-header);
+      border-bottom: 1px solid var(--border-strong);
+      flex-shrink: 0;
+    }
+
+    .viewer-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .viewer-meta {
+      min-width: 0;
+    }
+
+    .viewer-title {
+      margin: 0;
+      font-family: var(--font-academic);
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .viewer-stage {
+      font-size: 0.78rem;
+      color: var(--accent);
+      font-weight: 600;
+      display: block;
+    }
+
+    .viewer-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .viewer-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background-color: var(--bg-elevated);
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .viewer-btn:hover {
+      background-color: var(--bg-soft);
+      border-color: var(--border-strong);
+    }
+
+    .viewer-btn-back {
+      background-color: var(--accent-btn-bg);
+      color: var(--accent-btn-text);
+      border-color: transparent;
+    }
+
+    .viewer-btn-back:hover {
+      background-color: var(--accent-hover);
+      border-color: transparent;
+    }
+
+    .viewer-frame {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background-color: #ffffff;
+    }
+
+    /* التذييل */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      padding: 16px 0;
+      text-align: center;
+      font-family: var(--font-academic);
+      font-size: 0.98rem;
+      color: var(--text-muted);
+    }
+
+    /* =========================================
+       7. التجاوب مع شاشات الموبايل
+       ========================================= */
+    @media (max-width: 680px) {
+      .container {
+        padding: 0 14px;
+      }
+
+      .site-header {
+        padding: 14px 0;
+      }
+
+      .brand-logo {
+        width: 42px;
+        height: 42px;
+      }
+
+      .lessons-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .viewer-toolbar {
+        padding: 8px 10px;
+        gap: 8px;
+      }
+
+      .viewer-btn .btn-label-hide-sm {
+        display: none;
+      }
+
+      .viewer-stage {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- الشريط العلوي -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <img src="./icon.svg" alt="شعار مكتبة المحاكيات" class="brand-logo" width="48" height="48">
+        <div class="brand-text">
+          <h1 class="brand-title" id="appTitle">مكتبة محاكيات الفيزياء والعلوم</h1>
+          <p class="brand-subtitle">منصة عرض تفاعلية أوفلاين للشرح في الفصل وعبر Zoom</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span class="status-pill" id="netBadge" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="netBadgeText">متصل</span>
+        </span>
+
+        <button type="button" class="icon-btn btn-install" id="installBtn" hidden>
+          <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+          </svg>
+          <span>تثبيت التطبيق</span>
+        </button>
+
+        <button type="button" class="icon-btn" id="themeToggle" aria-label="تبديل المظهر الفاتح والداكن" title="تبديل المظهر">
+          <svg class="svg-icon icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/>
+          </svg>
+          <svg class="svg-icon icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+          </svg>
+          <span id="themeToggleLabel">الوضع الفاتح</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="container">
+    <!-- تنبيه يظهر فقط إذا تم فتح index.html بالنقر المزدوج المباشر (file://) -->
+    <div class="notice-banner" id="fileProtocolBanner" hidden>
+      <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+      </svg>
+      <div>
+        <strong>تنبيه تشغيل:</strong> تم فتح الملف مباشرة من الجهاز، لذلك يمنع المتصفح قراءة <code>lessons.json</code> وميزة العمل أوفلاين. شغّل المجلد عبر <strong>Live Server</strong> أو بعد رفعه على <strong>GitHub Pages</strong> ليعمل التطبيق بكامل ميزاته.
+      </div>
+    </div>
+
+    <!-- أدوات البحث والتصفية -->
+    <section class="controls" aria-label="البحث والتصفية">
+      <div class="search-row">
+        <div class="search-wrap">
+          <svg class="svg-icon search-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="m20 20-3.5-3.5"/>
+          </svg>
+          <input
+            type="search"
+            id="searchInput"
+            class="search-input"
+            placeholder="ابحث عن درس أو مفهوم (مثال: بندول، موجات، كثافة)..."
+            autocomplete="off"
+            aria-label="ابحث في الدروس"
+          >
+          <button type="button" class="clear-search" id="clearSearchBtn" aria-label="مسح البحث" hidden>&times;</button>
+        </div>
+        <span class="results-count" id="resultsCount">جاري التحميل...</span>
+      </div>
+
+      <div class="filter-bar" id="filterBar" role="tablist" aria-label="تصفية حسب المرحلة الدراسية"></div>
+    </section>
+
+    <!-- شبكة البطاقات -->
+    <section id="lessonsGrid" class="lessons-grid" aria-live="polite"></section>
+
+    <!-- حالة عدم وجود نتائج أو خطأ -->
+    <section id="stateContainer" class="state-box" hidden></section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      لإضافة درس جديد: ضع ملف المحاكاة داخل مجلد <code>simulations</code> وأضف سطراً واحداً داخل <code>lessons.json</code>
+    </div>
+  </footer>
+
+  <!-- عارض المحاكاة المدمج -->
+  <div id="viewer" class="viewer" role="dialog" aria-modal="true" aria-labelledby="viewerTitle" hidden>
+    <div class="viewer-toolbar">
+      <div class="viewer-right">
+        <button type="button" class="viewer-btn viewer-btn-back" id="backBtn">
+          <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 12h14M13 5l7 7-7 7"/>
+          </svg>
+          <span>رجوع للمكتبة</span>
+        </button>
+
+        <div class="viewer-meta">
+          <h2 id="viewerTitle" class="viewer-title">عنوان الدرس</h2>
+          <span id="viewerStage" class="viewer-stage"></span>
+        </div>
+      </div>
+
+      <div class="viewer-controls">
+        <button type="button" class="viewer-btn" id="reloadSimBtn" title="إعادة تشغيل المحاكاة">
+          <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5"/>
+          </svg>
+          <span class="btn-label-hide-sm">إعادة</span>
+        </button>
+
+        <a class="viewer-btn" id="openStandaloneLink" target="_blank" rel="noopener noreferrer" title="فتح في تبويب مستقل">
+          <svg class="svg-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>
+          </svg>
+          <span class="btn-label-hide-sm">تبويب مستقل</span>
+        </a>
+
+        <button type="button" class="viewer-btn" id="fullscreenBtn" title="عرض بملء الشاشة على السبورة">
+          <svg class="svg-icon" id="fsEnterIcon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+          </svg>
+          <svg class="svg-icon" id="fsExitIcon" viewBox="0 0 24 24" aria-hidden="true" hidden>
+            <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>
+          </svg>
+          <span id="fsBtnText">ملء الشاشة</span>
+        </button>
+      </div>
+    </div>
+
+    <iframe
+      id="simFrame"
+      class="viewer-frame"
+      title="إطار المحاكاة التفاعلية"
+      allow="fullscreen"
+    ></iframe>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var BASE_STAGES = [
+        'الكل',
+        'المرحلة الإعدادية',
+        'أولى ثانوي علوم متكاملة',
+        'فيزياء وميكانيكا الثانوي'
+      ];
+
+      var state = {
+        allLessons: [],
+        stages: BASE_STAGES.slice(),
+        activeStage: 'الكل',
+        searchQuery: '',
+        activeLesson: null,
+        pushedHistory: false,
+        deferredPrompt: null
+      };
+
+      var el = {
+        appTitle: document.getElementById('appTitle'),
+        netBadge: document.getElementById('netBadge'),
+        netBadgeText: document.getElementById('netBadgeText'),
+        installBtn: document.getElementById('installBtn'),
+        themeToggle: document.getElementById('themeToggle'),
+        themeToggleLabel: document.getElementById('themeToggleLabel'),
+        themeColorMeta: document.getElementById('themeColorMeta'),
+        fileProtocolBanner: document.getElementById('fileProtocolBanner'),
+        searchInput: document.getElementById('searchInput'),
+        clearSearchBtn: document.getElementById('clearSearchBtn'),
+        resultsCount: document.getElementById('resultsCount'),
+        filterBar: document.getElementById('filterBar'),
+        lessonsGrid: document.getElementById('lessonsGrid'),
+        stateContainer: document.getElementById('stateContainer'),
+        viewer: document.getElementById('viewer'),
+        viewerTitle: document.getElementById('viewerTitle'),
+        viewerStage: document.getElementById('viewerStage'),
+        backBtn: document.getElementById('backBtn'),
+        reloadSimBtn: document.getElementById('reloadSimBtn'),
+        openStandaloneLink: document.getElementById('openStandaloneLink'),
+        fullscreenBtn: document.getElementById('fullscreenBtn'),
+        fsEnterIcon: document.getElementById('fsEnterIcon'),
+        fsExitIcon: document.getElementById('fsExitIcon'),
+        fsBtnText: document.getElementById('fsBtnText'),
+        simFrame: document.getElementById('simFrame')
+      };
+
+      /* =========================================
+         أدوات مساعدة
+         ========================================= */
+      function normalizeArabic(text) {
+        return String(text || '')
+          .toLowerCase()
+          .replace(/[\u064B-\u065F\u0670]/g, '')
+          .replace(/[أإآ]/g, 'ا')
+          .replace(/ة/g, 'ه')
+          .replace(/ى/g, 'ي')
+          .replace(/ؤ/g, 'و')
+          .replace(/ئ/g, 'ي')
+          .trim();
+      }
+
+      function isSafeUrl(url) {
+        var clean = String(url || '').trim();
+        if (!clean) return false;
+        var lower = clean.toLowerCase();
+        if (lower.startsWith('javascript:') || lower.startsWith('data:') || lower.startsWith('vbscript:')) {
+          return false;
+        }
+        return true;
+      }
+
+      function isExternalLesson(lesson) {
+        if (lesson.type === 'external') return true;
+        if (lesson.type === 'local') return false;
+        return /^https?:\/\//i.test(String(lesson.url || '').trim());
+      }
+
+      function createSvg(pathD, extraClass) {
+        var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('aria-hidden', 'true');
+        svg.setAttribute('class', extraClass ? 'svg-icon ' + extraClass : 'svg-icon');
+        var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', pathD);
+        svg.appendChild(path);
+        return svg;
+      }
+
+      /* =========================================
+         المظهر الفاتح والداكن
+         ========================================= */
+      function syncThemeUi() {
+        var isDark = document.documentElement.getAttribute('data-theme') !== 'light';
+        el.themeToggleLabel.textContent = isDark ? 'الوضع الفاتح' : 'الوضع الداكن';
+        el.themeColorMeta.setAttribute('content', isDark ? '#0b252c' : '#f4f1ea');
+      }
+
+      el.themeToggle.addEventListener('click', function () {
+        var current = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+        var next = current === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('physics-hub-theme', next);
+        } catch (e) {}
+        syncThemeUi();
+      });
+
+      /* =========================================
+         حالة الاتصال بالإنترنت
+         ========================================= */
+      function updateNetworkBadge() {
+        var online = navigator.onLine;
+        el.netBadge.classList.toggle('is-offline', !online);
+        el.netBadgeText.textContent = online ? 'متصل' : 'وضع أوفلاين';
+      }
+
+      window.addEventListener('online', updateNetworkBadge);
+      window.addEventListener('offline', updateNetworkBadge);
+
+      /* =========================================
+         بناء أزرار التصفية حسب المرحلة
+         ========================================= */
+      function buildStagesList(lessons) {
+        var list = BASE_STAGES.slice();
+        lessons.forEach(function (lesson) {
+          var st = String(lesson.stage || '').trim();
+          if (st && list.indexOf(st) === -1) {
+            list.push(st);
+          }
+        });
+        return list;
+      }
+
+      function renderFilters() {
+        el.filterBar.innerHTML = '';
+        state.stages.forEach(function (stage) {
+          var count = stage === 'الكل'
+            ? state.allLessons.length
+            : state.allLessons.filter(function (item) { return item.stage === stage; }).length;
+
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'filter-pill' + (state.activeStage === stage ? ' is-active' : '');
+          btn.setAttribute('role', 'tab');
+          btn.setAttribute('aria-selected', state.activeStage === stage ? 'true' : 'false');
+
+          var labelSpan = document.createElement('span');
+          labelSpan.textContent = stage;
+
+          var countSpan = document.createElement('span');
+          countSpan.className = 'pill-count';
+          countSpan.textContent = String(count);
+
+          btn.appendChild(labelSpan);
+          btn.appendChild(countSpan);
+
+          btn.addEventListener('click', function () {
+            state.activeStage = stage;
+            renderFilters();
+            renderLessons();
+          });
+
+          el.filterBar.appendChild(btn);
+        });
+      }
+
+      /* =========================================
+         عرض بطاقات الدروس
+         ========================================= */
+      function getFilteredLessons() {
+        var q = normalizeArabic(state.searchQuery);
+        return state.allLessons.filter(function (lesson) {
+          if (state.activeStage !== 'الكل' && lesson.stage !== state.activeStage) {
+            return false;
+          }
+          if (!q) return true;
+          var haystack = normalizeArabic([
+            lesson.title,
+            lesson.description,
+            lesson.stage,
+            lesson.tags,
+            lesson.source
+          ].join(' '));
+          return haystack.indexOf(q) !== -1;
+        });
+      }
+
+      function showStateBox(title, message, buttonLabel, onAction) {
+        el.lessonsGrid.innerHTML = '';
+        el.stateContainer.innerHTML = '';
+        var h3 = document.createElement('h3');
+        h3.textContent = title;
+        var p = document.createElement('p');
+        p.textContent = message;
+        el.stateContainer.appendChild(h3);
+        el.stateContainer.appendChild(p);
+
+        if (buttonLabel && onAction) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'card-action card-action-local';
+          btn.style.width = 'auto';
+          btn.style.padding = '10px 22px';
+          btn.textContent = buttonLabel;
+          btn.addEventListener('click', onAction);
+          el.stateContainer.appendChild(btn);
+        }
+        el.stateContainer.hidden = false;
+      }
+
+      function createLessonCard(lesson) {
+        var external = isExternalLesson(lesson);
+        var card = document.createElement('article');
+        card.className = 'lesson-card' + (external ? ' is-external' : '');
+        card.setAttribute('tabindex', '0');
+
+        // الصف العلوي للشارات
+        var top = document.createElement('div');
+        top.className = 'card-top';
+
+        var stageBadge = document.createElement('span');
+        stageBadge.className = 'badge badge-stage';
+        stageBadge.textContent = lesson.stage || 'علوم وفيزياء';
+
+        var typeBadge = document.createElement('span');
+        typeBadge.className = 'badge ' + (external ? 'badge-external' : 'badge-local');
+        var sourceLabel = lesson.source ? ' • ' + lesson.source : '';
+        typeBadge.textContent = external ? ('رابط خارجي' + sourceLabel) : 'محلي • أوفلاين';
+
+        top.appendChild(stageBadge);
+        top.appendChild(typeBadge);
+
+        // العنوان والوصف
+        var title = document.createElement('h3');
+        title.className = 'card-title';
+        title.textContent = lesson.title || 'درس بدون عنوان';
+
+        var desc = document.createElement('p');
+        desc.className = 'card-desc';
+        desc.textContent = lesson.description || (external
+          ? 'محاكاة خارجية تفتح مباشرة في نافذة جديدة عند توفر الإنترنت.'
+          : 'محاكاة تفاعلية محفوظة محلياً للعمل أوفلاين أثناء الشرح.');
+
+        // زر الإجراء
+        var footer = document.createElement('div');
+        footer.className = 'card-footer';
+
+        var actionEl;
+        if (external) {
+          actionEl = document.createElement('a');
+          actionEl.className = 'card-action card-action-external';
+          actionEl.href = lesson.url;
+          actionEl.target = '_blank';
+          actionEl.rel = 'noopener noreferrer';
+          var extText = document.createElement('span');
+          extText.textContent = lesson.source ? ('فتح مباشر في ' + lesson.source) : 'فتح الرابط مباشرة';
+          actionEl.appendChild(extText);
+          actionEl.appendChild(createSvg('M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'));
+        } else {
+          actionEl = document.createElement('button');
+          actionEl.type = 'button';
+          actionEl.className = 'card-action card-action-local';
+          actionEl.appendChild(createSvg('M6 4l14 8-14 8V4z'));
+          var playText = document.createElement('span');
+          playText.textContent = 'تشغيل المحاكاة أوفلاين';
+          actionEl.appendChild(playText);
+          actionEl.addEventListener('click', function () {
+            openViewer(lesson);
+          });
+        }
+
+        footer.appendChild(actionEl);
+        card.appendChild(top);
+        card.appendChild(title);
+        card.appendChild(desc);
+        card.appendChild(footer);
+
+        // الضغط على البطاقة نفسها يفتح الدرس أيضاً
+        card.addEventListener('click', function (e) {
+          if (e.target.closest('a, button')) return;
+          var sel = window.getSelection && window.getSelection().toString();
+          if (sel) return;
+          if (external) {
+            actionEl.click();
+          } else {
+            openViewer(lesson);
+          }
+        });
+
+        card.addEventListener('keydown', function (e) {
+          if (e.target !== card) return;
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            if (external) actionEl.click();
+            else openViewer(lesson);
+          }
+        });
+
+        return card;
+      }
+
+      function renderLessons() {
+        var filtered = getFilteredLessons();
+        el.clearSearchBtn.hidden = !state.searchQuery;
+
+        if (filtered.length === 0) {
+          el.resultsCount.textContent = 'لا توجد دروس مطابقة';
+          showStateBox(
+            'لم نجد دروساً مطابقة لبحثك',
+            'جرّب كلمة بحث أخرى أو اضغط على الزر أدناه لإظهار جميع الدروس المتاحة.',
+            'إظهار جميع الدروس',
+            function () {
+              state.activeStage = 'الكل';
+              state.searchQuery = '';
+              el.searchInput.value = '';
+              renderFilters();
+              renderLessons();
+            }
+          );
+          return;
+        }
+
+        el.stateContainer.hidden = true;
+        el.lessonsGrid.innerHTML = '';
+        el.resultsCount.textContent = filtered.length === 1
+          ? 'درس واحد'
+          : filtered.length === 2
+            ? 'درسان'
+            : filtered.length + ' دروس';
+
+        var frag = document.createDocumentFragment();
+        filtered.forEach(function (lesson) {
+          frag.appendChild(createLessonCard(lesson));
+        });
+        el.lessonsGrid.appendChild(frag);
+      }
+
+      /* =========================================
+         عارض المحاكاة المدمج وملء الشاشة
+         ========================================= */
+      function openViewer(lesson) {
+        if (!isSafeUrl(lesson.url)) return;
+        state.activeLesson = lesson;
+        el.viewerTitle.textContent = lesson.title || 'محاكاة تفاعلية';
+        el.viewerStage.textContent = lesson.stage || '';
+        el.openStandaloneLink.href = lesson.url;
+        el.simFrame.src = lesson.url;
+        el.viewer.hidden = false;
+        document.body.style.overflow = 'hidden';
+
+        // دعم زر الرجوع في أندرويد لإغلاق العارض بدلاً من الخروج من التطبيق
+        try {
+          history.pushState({ viewerOpen: true }, '');
+          state.pushedHistory = true;
+        } catch (e) {}
+
+        el.backBtn.focus();
+      }
+
+      function getFullscreenElement() {
+        return document.fullscreenElement || document.webkitFullscreenElement || null;
+      }
+
+      function exitFullscreenIfActive() {
+        var fsEl = getFullscreenElement();
+        if (!fsEl) return;
+        if (document.exitFullscreen) {
+          document.exitFullscreen().catch(function () {});
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+      }
+
+      function closeViewer(fromPopState) {
+        if (el.viewer.hidden) return;
+        exitFullscreenIfActive();
+        el.viewer.hidden = true;
+        el.simFrame.src = 'about:blank';
+        document.body.style.overflow = '';
+        state.activeLesson = null;
+
+        if (!fromPopState && state.pushedHistory) {
+          state.pushedHistory = false;
+          try { history.back(); } catch (e) {}
+        } else if (fromPopState) {
+          state.pushedHistory = false;
+        }
+      }
+
+      function syncFullscreenBtn() {
+        var isFs = Boolean(getFullscreenElement());
+        el.fsEnterIcon.hidden = isFs;
+        el.fsExitIcon.hidden = !isFs;
+        el.fsBtnText.textContent = isFs ? 'إنهاء الملء' : 'ملء الشاشة';
+      }
+
+      el.backBtn.addEventListener('click', function () {
+        closeViewer(false);
+      });
+
+      el.reloadSimBtn.addEventListener('click', function () {
+        if (!state.activeLesson) return;
+        el.simFrame.src = state.activeLesson.url;
+      });
+
+      el.fullscreenBtn.addEventListener('click', function () {
+        if (getFullscreenElement()) {
+          exitFullscreenIfActive();
+        } else if (el.viewer.requestFullscreen) {
+          el.viewer.requestFullscreen().catch(function () {});
+        } else if (el.viewer.webkitRequestFullscreen) {
+          el.viewer.webkitRequestFullscreen();
+        }
+      });
+
+      document.addEventListener('fullscreenchange', syncFullscreenBtn);
+      document.addEventListener('webkitfullscreenchange', syncFullscreenBtn);
+
+      window.addEventListener('popstate', function () {
+        if (!el.viewer.hidden) {
+          closeViewer(true);
+        }
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !el.viewer.hidden && !getFullscreenElement()) {
+          closeViewer(false);
+        } else if (e.key === '/' && el.viewer.hidden) {
+          var tag = document.activeElement ? document.activeElement.tagName : '';
+          if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
+            e.preventDefault();
+            el.searchInput.focus();
+          }
+        }
+      });
+
+      /* =========================================
+         البحث الفوري
+         ========================================= */
+      el.searchInput.addEventListener('input', function () {
+        state.searchQuery = el.searchInput.value;
+        renderLessons();
+      });
+
+      el.clearSearchBtn.addEventListener('click', function () {
+        state.searchQuery = '';
+        el.searchInput.value = '';
+        el.searchInput.focus();
+        renderLessons();
+      });
+
+      /* =========================================
+         تحميل الدروس من lessons.json وإخطار الـ Service Worker
+         ========================================= */
+      function askServiceWorkerToCacheLocalLessons(lessons) {
+        if (!('serviceWorker' in navigator)) return;
+        var localUrls = lessons
+          .filter(function (item) { return !isExternalLesson(item) && isSafeUrl(item.url); })
+          .map(function (item) { return item.url; });
+
+        if (!localUrls.length) return;
+        navigator.serviceWorker.ready
+          .then(function (reg) {
+            if (reg.active) {
+              reg.active.postMessage({ type: 'CACHE_URLS', urls: localUrls });
+            }
+          })
+          .catch(function () {});
+      }
+
+      function loadLessons() {
+        el.resultsCount.textContent = 'جاري التحميل...';
+        fetch('./lessons.json', { cache: 'no-cache' })
+          .then(function (response) {
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            return response.json();
+          })
+          .then(function (data) {
+            if (data && data.appTitle) {
+              el.appTitle.textContent = data.appTitle;
+              document.title = data.appTitle;
+            }
+            var list = Array.isArray(data) ? data : (Array.isArray(data.lessons) ? data.lessons : []);
+            state.allLessons = list.filter(function (item) {
+              return item && item.title && isSafeUrl(item.url);
+            });
+            state.stages = buildStagesList(state.allLessons);
+            renderFilters();
+            renderLessons();
+            askServiceWorkerToCacheLocalLessons(state.allLessons);
+          })
+          .catch(function () {
+            el.resultsCount.textContent = 'تعذر التحميل';
+            showStateBox(
+              'تعذر قراءة ملف الدروس (lessons.json)',
+              'تأكد من وجود ملف lessons.json بجانب index.html، وأنك لا تفتح الصفحة بالنقر المزدوج المباشر، وأنه لا يوجد خطأ فاصلة داخل الملف.',
+              'إعادة المحاولة',
+              loadLessons
+            );
+          });
+      }
+
+      /* =========================================
+         تسجيل Service Worker وزر تثبيت التطبيق (PWA)
+         ========================================= */
+      function registerServiceWorker() {
+        if (!('serviceWorker' in navigator)) return;
+        var isSupportedOrigin = location.protocol === 'https:' ||
+          location.hostname === 'localhost' ||
+          location.hostname === '127.0.0.1';
+        if (!isSupportedOrigin) return;
+
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('./service-worker.js').catch(function () {});
+        });
+      }
+
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        state.deferredPrompt = e;
+        el.installBtn.hidden = false;
+      });
+
+      el.installBtn.addEventListener('click', function () {
+        if (!state.deferredPrompt) return;
+        state.deferredPrompt.prompt();
+        state.deferredPrompt.userChoice.finally(function () {
+          state.deferredPrompt = null;
+          el.installBtn.hidden = true;
+        });
+      });
+
+      window.addEventListener('appinstalled', function () {
+        el.installBtn.hidden = true;
+      });
+
+      /* =========================================
+         التشغيل الأولي
+         ========================================= */
+      if (location.protocol === 'file:') {
+        el.fileProtocolBanner.hidden = false;
+      }
+
+      syncThemeUi();
+      updateNetworkBadge();
+      registerServiceWorker();
+      loadLessons();
+    })();
+  </script>
+</body>
+</html>
