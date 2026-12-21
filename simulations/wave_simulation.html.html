@@ -1,0 +1,1689 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مختبر الموجات الجيبية التفاعلي — فيزياء</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cairo & Tajawal -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+  <!-- KaTeX for crisp math rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body);"></script>
+
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --panel-bg: #0f172a;
+      --panel-border: #1e293b;
+      --accent-cyan: #22d3ee;
+      --accent-amber: #fbbf24;
+      --accent-rose: #fb7185;
+      --accent-emerald: #34d399;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: #f1f5f9;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(34, 211, 238, 0.06) 0%, transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(251, 191, 36, 0.05) 0%, transparent 45%);
+    }
+
+    /* Custom Range Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #1e293b;
+      outline: none;
+      cursor: pointer;
+      border: 1px solid #334155;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #22d3ee;
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.8);
+      cursor: pointer;
+      border: 2px solid #0f172a;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+      background: #67e8f9;
+    }
+
+    input[type="range"].slider-amber::-webkit-slider-thumb {
+      background: #fbbf24;
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.8);
+    }
+
+    input[type="range"].slider-emerald::-webkit-slider-thumb {
+      background: #34d399;
+      box-shadow: 0 0 12px rgba(52, 211, 153, 0.8);
+    }
+
+    input[type="range"].slider-rose::-webkit-slider-thumb {
+      background: #fb7185;
+      box-shadow: 0 0 12px rgba(251, 113, 133, 0.8);
+    }
+
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(51, 65, 85, 0.7);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      border-radius: 1rem;
+      overflow: hidden;
+      background: #060a12;
+      border: 1px solid #1e293b;
+      box-shadow: inset 0 0 25px rgba(0, 0, 0, 0.8);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .tab-btn {
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.2), rgba(59, 130, 246, 0.2));
+      border-color: #22d3ee;
+      color: #22d3ee;
+      box-shadow: 0 0 20px rgba(34, 211, 238, 0.2);
+    }
+
+    .ltr-num {
+      direction: ltr;
+      display: inline-block;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Toast message box */
+    #toast-box {
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header & Navigation Tabs -->
+  <header class="sticky top-0 z-40 glass-panel border-b border-slate-800 px-4 py-3">
+    <div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-4">
+      <!-- Brand / Title -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 shrink-0">
+          <svg class="w-6 h-6 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2 12c2.5-6 5.5-6 8 0s5.5 6 8 0 4-6 4-6" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">
+            مختبر الموجات الجيبية التفاعلي
+          </h1>
+          <p class="text-xs text-slate-400">محاكاة فيزيائية شاملة — الحركة الاهتزازية والموجات</p>
+        </div>
+      </div>
+
+      <!-- 3 Main Interactive Tabs -->
+      <nav class="flex flex-wrap items-center justify-center gap-2 w-full lg:w-auto" role="tablist">
+        <button id="tab-btn-1" onclick="switchTab(1)" class="tab-btn active flex-1 sm:flex-initial px-4 py-2.5 rounded-xl border border-slate-700 bg-slate-900/80 text-sm font-bold text-slate-300 hover:text-white flex items-center justify-center gap-2 cursor-pointer">
+          <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+          <span>1. مختبر الموجة ومنحنيي (y-x) و (y-t)</span>
+        </button>
+        <button id="tab-btn-2" onclick="switchTab(2)" class="tab-btn flex-1 sm:flex-initial px-4 py-2.5 rounded-xl border border-slate-700 bg-slate-900/80 text-sm font-bold text-slate-300 hover:text-white flex items-center justify-center gap-2 cursor-pointer">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span>2. المستعرضة والطولية</span>
+        </button>
+        <button id="tab-btn-3" onclick="switchTab(3)" class="tab-btn flex-1 sm:flex-initial px-4 py-2.5 rounded-xl border border-slate-700 bg-slate-900/80 text-sm font-bold text-slate-300 hover:text-white flex items-center justify-center gap-2 cursor-pointer">
+          <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+          <span>3. تطبيق الزلازل (P و S)</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Floating Notification Toast (Replaces any alert) -->
+  <div id="toast-box" class="fixed bottom-5 left-5 z-50 pointer-events-none opacity-0 translate-y-4">
+    <div class="glass-panel border-cyan-500/50 text-cyan-200 px-4 py-3 rounded-xl shadow-2xl text-sm font-semibold flex items-center gap-2">
+      <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping"></span>
+      <span id="toast-text">تم إرسال نبضة مفردة عبر الحبل!</span>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: SINE WAVE LAB & DUAL GRAPHS (y-x) AND (y-t)                    -->
+    <!-- ===================================================================== -->
+    <section id="tab-1" class="space-y-6">
+      <!-- Top Action Bar -->
+      <div class="glass-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-play-pause" onclick="togglePlay()" class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm flex items-center gap-2 shadow-lg shadow-cyan-500/20 transition cursor-pointer">
+            <span id="play-icon">⏸</span>
+            <span id="play-text">إيقاف مؤقت</span>
+          </button>
+
+          <button id="btn-slow-mo" onclick="toggleSlowMo()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-sm flex items-center gap-2 transition cursor-pointer">
+            <span>🐢</span>
+            <span id="slow-text">حركة بطيئة: إيقاف</span>
+          </button>
+
+          <button id="btn-pulse" onclick="triggerPulse()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold text-sm flex items-center gap-2 shadow-lg shadow-amber-500/20 transition cursor-pointer">
+            <span>⚡</span>
+            <span>إرسال نبضة مفردة (Pulse)</span>
+          </button>
+
+          <button id="btn-wave-mode" onclick="setContinuousMode()" class="hidden px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm flex items-center gap-2 transition cursor-pointer">
+            <span>〰️</span>
+            <span>العودة للموجة المستمرة</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button id="btn-labels" onclick="toggleLabels()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-cyan-500/40 text-cyan-300 font-bold text-sm flex items-center gap-2 transition cursor-pointer">
+            <span>🏷️</span>
+            <span id="labels-text">التسميات التوضيحية: مفعّلة</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Grid: Canvases on Right (8 cols) + Controls & Live Formulas on Left (4 cols) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Canvases Column -->
+        <div class="lg:col-span-8 space-y-5">
+          <!-- Canvas 1: Displacement - Position (y - x) -->
+          <div class="glass-panel rounded-2xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-500/40 text-cyan-300 text-xs font-bold">
+                  منحنى الإزاحة - الموضع (y - x)
+                </span>
+                <h2 class="text-sm sm:text-base font-bold text-white">
+                  📸 "صورة فوتوغرافية" للحبل كله في هذه اللحظة
+                </h2>
+              </div>
+              <span class="text-xs text-amber-400 font-semibold flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-full bg-amber-400 inline-block shadow shadow-amber-400"></span>
+                الشريط الملون يهتز عمودياً في مكانه فقط
+              </span>
+            </div>
+
+            <div class="canvas-wrapper h-64 sm:h-72">
+              <canvas id="canvas-yx"></canvas>
+            </div>
+          </div>
+
+          <!-- Canvas 2: Displacement - Time (y - t) -->
+          <div class="glass-panel rounded-2xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-bold">
+                  منحنى الإزاحة - الزمن (y - t)
+                </span>
+                <h2 class="text-sm sm:text-base font-bold text-white">
+                  🎥 "فيديو" يراقب حركة الشريط الملون فقط بمرور الزمن
+                </h2>
+              </div>
+              <span class="text-xs text-slate-400">
+                الموضع المراقب: <strong id="badge-probe-x" class="text-amber-400 ltr-num">x = 3.0 m</strong>
+              </span>
+            </div>
+
+            <div class="canvas-wrapper h-60 sm:h-64">
+              <canvas id="canvas-yt"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controls & Live Physics Panel Column -->
+        <div class="lg:col-span-4 space-y-5">
+          <!-- Sliders Panel -->
+          <div class="glass-panel rounded-2xl p-5 space-y-5">
+            <h3 class="text-base font-extrabold text-white border-b border-slate-800 pb-3 flex items-center justify-between">
+              <span>🎛️ لوحة التحكم الفيزيائية</span>
+              <span class="text-xs font-normal text-slate-400">غيّر القيم وراقب الأثر</span>
+            </h3>
+
+            <!-- Amplitude Slider -->
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-sm">
+                <label for="slider-amp" class="font-bold text-rose-300">السعة (A)</label>
+                <span id="val-amp" class="font-extrabold text-rose-400 ltr-num">1.50 m</span>
+              </div>
+              <input id="slider-amp" type="range" min="0.5" max="3.0" step="0.1" value="1.5" class="slider-rose" />
+              <p class="text-[11px] text-slate-400">تزيد الطاقة المنقولة دون تغيير سرعة الموجة.</p>
+            </div>
+
+            <!-- Frequency Slider -->
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-sm">
+                <label for="slider-freq" class="font-bold text-cyan-300">التردد (f) — سرعة اهتزاز اليد</label>
+                <span id="val-freq" class="font-extrabold text-cyan-400 ltr-num">0.50 Hz</span>
+              </div>
+              <input id="slider-freq" type="range" min="0.2" max="2.0" step="0.05" value="0.5" />
+              <p class="text-[11px] text-slate-400">يغيّر الطول الموجي ($\lambda$) عكسياً مع ثبات السرعة ($v$).</p>
+            </div>
+
+            <!-- Tension / Wave Speed Slider -->
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-sm">
+                <label for="slider-speed" class="font-bold text-emerald-300">قوة شد الحبل / سرعة الوسط (v)</label>
+                <span id="val-speed" class="font-extrabold text-emerald-400 ltr-num">3.00 m/s</span>
+              </div>
+              <input id="slider-speed" type="range" min="1.0" max="6.0" step="0.2" value="3.0" class="slider-emerald" />
+              <p class="text-[11px] text-slate-400">تغيير خصائص الوسط يغيّر السرعة ($v$) والطول الموجي ($\lambda$).</p>
+            </div>
+
+            <!-- Probe Position Slider -->
+            <div class="space-y-1.5 pt-2 border-t border-slate-800">
+              <div class="flex justify-between text-sm">
+                <label for="slider-probe" class="font-bold text-amber-300">موضع الشريط الملون المراقب (x)</label>
+                <span id="val-probe" class="font-extrabold text-amber-400 ltr-num">3.00 m</span>
+              </div>
+              <input id="slider-probe" type="range" min="0.5" max="11.5" step="0.25" value="3.0" class="slider-amber" />
+              <p class="text-[11px] text-slate-400">حرّك الشريط لملاحظة تغير الطور الابتدائي في منحنى (y - t).</p>
+            </div>
+          </div>
+
+          <!-- Live Physics Calculations Cards -->
+          <div class="glass-panel rounded-2xl p-5 space-y-3">
+            <h3 class="text-base font-extrabold text-white border-b border-slate-800 pb-2.5">
+              📐 الحسابات الفيزيائية اللحظية
+            </h3>
+
+            <div class="grid grid-cols-2 gap-3">
+              <!-- Period T -->
+              <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
+                <div class="text-xs text-slate-400 mb-1">الزمن الدوري ($T = \frac{1}{f}$)</div>
+                <div id="calc-T" class="text-lg font-extrabold text-amber-400 ltr-num">2.00 s</div>
+              </div>
+
+              <!-- Wavelength Lambda -->
+              <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
+                <div class="text-xs text-slate-400 mb-1">الطول الموجي ($\lambda = \frac{v}{f}$)</div>
+                <div id="calc-lambda" class="text-lg font-extrabold text-cyan-400 ltr-num">6.00 m</div>
+              </div>
+
+              <!-- Wave Speed v -->
+              <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
+                <div class="text-xs text-slate-400 mb-1">سرعة الانتشار ($v = f \cdot \lambda$)</div>
+                <div id="calc-v" class="text-lg font-extrabold text-emerald-400 ltr-num">3.00 m/s</div>
+              </div>
+
+              <!-- Relative Energy E -->
+              <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
+                <div class="text-xs text-slate-400 mb-1">الطاقة النسبية ($E \propto A^2 f^2$)</div>
+                <div id="calc-E" class="text-lg font-extrabold text-rose-400 ltr-num">0.56 J*</div>
+              </div>
+            </div>
+
+            <!-- Didactic Insight Box -->
+            <div class="bg-cyan-950/30 border border-cyan-500/30 rounded-xl p-3 text-xs text-cyan-100 leading-relaxed">
+              <strong>💡 قاعدة ذهبية:</strong> لاحظ أن تغيير <strong>التردد ($f$)</strong> أو <strong>السعة ($A$)</strong> لا يغيّر سرعة الموجة ($v$)؛ لأن السرعة يحددها الوسط (شد الحبل) فقط!
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: TRANSVERSE VS LONGITUDINAL WAVES COMPARISON                    -->
+    <!-- ===================================================================== -->
+    <section id="tab-2" class="hidden space-y-6">
+      <!-- Controls Header -->
+      <div class="glass-panel rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-extrabold text-white">مقارنة اتجاه اهتزاز الجزيئات بالنسبة لاتجاه انتشار الموجة</h2>
+          <p class="text-xs text-slate-400 mt-0.5">راقب الجزيء المميز باللون الأحمر في كلا الوسطين وقارن مسار حركته</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-4 w-full md:w-auto">
+          <div class="flex-1 sm:w-44 space-y-1">
+            <div class="flex justify-between text-xs">
+              <span class="text-cyan-300 font-bold">التردد (f)</span>
+              <span id="val-t2-freq" class="text-cyan-400 font-bold ltr-num">0.8 Hz</span>
+            </div>
+            <input id="slider-t2-freq" type="range" min="0.3" max="1.8" step="0.1" value="0.8" />
+          </div>
+
+          <div class="flex-1 sm:w-44 space-y-1">
+            <div class="flex justify-between text-xs">
+              <span class="text-rose-300 font-bold">السعة (A)</span>
+              <span id="val-t2-amp" class="text-rose-400 font-bold ltr-num">1.0</span>
+            </div>
+            <input id="slider-t2-amp" type="range" min="0.4" max="1.5" step="0.1" value="1.0" class="slider-rose" />
+          </div>
+
+          <button onclick="togglePlay()" class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm cursor-pointer">
+            <span id="t2-play-text">⏸ إيقاف / تشغيل</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Top Canvas: Transverse Wave -->
+      <div class="glass-panel rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-3 py-1 rounded-lg bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 text-xs font-extrabold">
+              1. الموجة المستعرضة (Transverse Wave) — مثل موجات الحبل
+            </span>
+          </div>
+          <span class="text-xs text-rose-400 font-bold">
+            ↕️ الجزيء الأحمر يهتز عمودياً (لأعلى ولأسفل) متعامداً مع اتجاه الانتشار (←)
+          </span>
+        </div>
+
+        <div class="canvas-wrapper h-56 sm:h-64">
+          <canvas id="canvas-transverse"></canvas>
+        </div>
+      </div>
+
+      <!-- Bottom Canvas: Longitudinal Wave -->
+      <div class="glass-panel rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-3 py-1 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-extrabold">
+              2. الموجة الطولية (Longitudinal Wave) — مثل الصوت والملف الزنبركي
+            </span>
+          </div>
+          <span class="text-xs text-rose-400 font-bold">
+            ↔️ الجزيء الأحمر يهتز أفقياً (يميناً ويساراً) موازياً لاتجاه الانتشار (←)
+          </span>
+        </div>
+
+        <div class="canvas-wrapper h-64 sm:h-72">
+          <canvas id="canvas-longitudinal"></canvas>
+        </div>
+      </div>
+
+      <!-- Summary Comparison Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="glass-panel rounded-2xl p-4 border-r-4 border-r-cyan-400">
+          <h3 class="font-extrabold text-cyan-300 text-sm mb-1">خصائص الموجة المستعرضة</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            تتكون من <strong>قمم</strong> (أعلى إزاحة) و<strong>قيعان</strong> (أدنى إزاحة). يُقاس الطول الموجي ($\lambda$) بالمسافة بين قمتين متتاليتين أو قاعين متتاليين.
+          </p>
+        </div>
+        <div class="glass-panel rounded-2xl p-4 border-r-4 border-r-amber-400">
+          <h3 class="font-extrabold text-amber-300 text-sm mb-1">خصائص الموجة الطولية</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            تتكون من <strong>تضاغطات</strong> (مناطق تقارب الجزيئات وارتفاع الضغط) و<strong>تخلخلات</strong> (مناطق تباعد الجزيئات). يُقاس الطول الموجي ($\lambda$) بين مركزي تضاغطين متتاليين.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: EARTHQUAKE P-WAVES & S-WAVES APPLICATION (HELWAN STATION)      -->
+    <!-- ===================================================================== -->
+    <section id="tab-3" class="hidden space-y-6">
+      <!-- Earthquake Controls & Live Timer -->
+      <div class="glass-panel rounded-2xl p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+        <div class="lg:col-span-5 space-y-2">
+          <div class="flex justify-between text-sm">
+            <label for="slider-eq-dist" class="font-extrabold text-white">المسافة بين بؤرة الزلزال ومحطة الرصد بحلوان ($d$)</label>
+            <span id="val-eq-dist" class="font-extrabold text-cyan-400 ltr-num">500 km</span>
+          </div>
+          <input id="slider-eq-dist" type="range" min="100" max="1000" step="25" value="500" />
+          <div class="flex justify-between text-[11px] text-slate-400">
+            <span>100 كم (قريب)</span>
+            <span>500 كم</span>
+            <span>1000 كم (بعيد)</span>
+          </div>
+        </div>
+
+        <div class="lg:col-span-3 flex justify-center">
+          <button onclick="triggerEarthquake()" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-gradient-to-r from-rose-600 to-orange-600 hover:from-rose-500 hover:to-orange-500 text-white font-extrabold text-base shadow-xl shadow-rose-600/30 flex items-center justify-center gap-2 transition transform active:scale-95 cursor-pointer">
+            <span>🌋</span>
+            <span>أحدث زلزالاً!</span>
+          </button>
+        </div>
+
+        <!-- Live Warning Time Counters -->
+        <div class="lg:col-span-4 grid grid-cols-3 gap-2 text-center">
+          <div class="bg-slate-900/90 border border-emerald-500/30 rounded-xl p-2.5">
+            <div class="text-[11px] text-emerald-300 font-bold">وصول P (6 km/s)</div>
+            <div id="eq-time-p" class="text-base sm:text-lg font-extrabold text-emerald-400 ltr-num">83.3 s</div>
+          </div>
+          <div class="bg-slate-900/90 border border-rose-500/30 rounded-xl p-2.5">
+            <div class="text-[11px] text-rose-300 font-bold">وصول S (3.5 km/s)</div>
+            <div id="eq-time-s" class="text-base sm:text-lg font-extrabold text-rose-400 ltr-num">142.9 s</div>
+          </div>
+          <div class="bg-amber-500/15 border border-amber-400/50 rounded-xl p-2.5">
+            <div class="text-[11px] text-amber-300 font-extrabold">فترة التحذير ($\Delta t$)</div>
+            <div id="eq-warning-dt" class="text-base sm:text-lg font-extrabold text-amber-400 ltr-num">59.5 s</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Earthquake Simulation Canvas -->
+      <div class="glass-panel rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-3 text-xs font-bold">
+            <span class="flex items-center gap-1.5 text-emerald-400">
+              <span class="w-3 h-3 rounded-full bg-emerald-400 inline-block"></span>
+              موجات أولية P (طولية أسرع: 6 km/s)
+            </span>
+            <span class="flex items-center gap-1.5 text-rose-400">
+              <span class="w-3 h-3 rounded-full bg-rose-500 inline-block"></span>
+              موجات ثانوية S (مستعرضة أبطأ: 3.5 km/s)
+            </span>
+          </div>
+          <div id="eq-status-badge" class="px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs font-bold text-slate-300">
+            اضغط على "أحدث زلزالاً!" لبدء الرصد
+          </div>
+        </div>
+
+        <div class="canvas-wrapper h-80 sm:h-96">
+          <canvas id="canvas-earthquake"></canvas>
+        </div>
+      </div>
+
+      <!-- Scientific Explanation Box -->
+      <div class="glass-panel rounded-2xl p-4 border-r-4 border-r-amber-400 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <h3 class="text-sm font-extrabold text-amber-300">لماذا تزداد فترة التحذير ($\Delta t$) كلما ابتعدت محطة الرصد عن بؤرة الزلزال؟</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            لأن موجات <strong>P</strong> الطولية تدفع جزيئات الصخور وتجذبها في نفس خط الانتشار فتكون أسرع ($6\text{ km/s}$)، بينما موجات <strong>S</strong> المستعرضة تحرك الصخور جانبياً فتواجه مقاومة أكبر وتكون أبطأ ($3.5\text{ km/s}$). ومع زيادة المسافة ($d$) يتراكم الفارق الزمني بينهما وفق العلاقة:
+            <span class="text-amber-300 font-bold ltr-num">$\Delta t = t_S - t_P = d \left(\frac{1}{3.5} - \frac{1}{6}\right)$</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // GLOBAL APPLICATION STATE
+    // =========================================================================
+    const state = {
+      activeTab: 1,
+      isPlaying: true,
+      isSlowMo: false,
+      showLabels: true,
+      simTime: 0,
+      lastFrameTime: performance.now(),
+
+      // Tab 1: Sine Wave & Dual Graphs
+      amp: 1.5,         // meters (0.5 to 3.0)
+      freq: 0.5,        // Hz (0.2 to 2.0)
+      speed: 3.0,       // m/s (1.0 to 6.0)
+      probeX: 3.0,      // meters along x-axis (0.5 to 11.5)
+      xMax: 12.0,       // total visible rope length in meters
+      isPulseMode: false,
+      pulseStartTime: 0,
+      ytHistory: [],    // array of { t, y } for the y-t graph
+
+      // Tab 2: Transverse vs Longitudinal
+      t2Freq: 0.8,
+      t2Amp: 1.0,
+
+      // Tab 3: Earthquake P & S Waves
+      eqDistance: 500,  // km (100 to 1000)
+      eqActive: false,
+      eqElapsed: 0,     // simulated seconds since earthquake
+      eqPReached: false,
+      eqSReached: false,
+      seismoHistory: [] // live seismograph trace at Helwan station
+    };
+
+    // Constants for Earthquake simulation
+    const VP_KM_S = 6.0; // P-wave speed in km/s
+    const VS_KM_S = 3.5; // S-wave speed in km/s
+
+    // =========================================================================
+    // DOM REFERENCES & EVENT LISTENERS
+    // =========================================================================
+    const canvases = {
+      yx: document.getElementById('canvas-yx'),
+      yt: document.getElementById('canvas-yt'),
+      trans: document.getElementById('canvas-transverse'),
+      long: document.getElementById('canvas-longitudinal'),
+      eq: document.getElementById('canvas-earthquake')
+    };
+
+    // Toast notification helper (never uses alert)
+    let toastTimeout = null;
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      const text = document.getElementById('toast-text');
+      text.textContent = msg;
+      box.classList.remove('opacity-0', 'translate-y-4');
+      box.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        box.classList.remove('opacity-100', 'translate-y-0');
+        box.classList.add('opacity-0', 'translate-y-4');
+      }, 2800);
+    }
+
+    // Tab switching
+    function switchTab(tabNum) {
+      state.activeTab = tabNum;
+      [1, 2, 3].forEach(n => {
+        const sec = document.getElementById(`tab-${n}`);
+        const btn = document.getElementById(`tab-btn-${n}`);
+        if (n === tabNum) {
+          sec.classList.remove('hidden');
+          btn.classList.add('active');
+        } else {
+          sec.classList.add('hidden');
+          btn.classList.remove('active');
+        }
+      });
+      resizeAllCanvases();
+    }
+
+    // Play / Pause
+    function togglePlay() {
+      state.isPlaying = !state.isPlaying;
+      document.getElementById('play-icon').textContent = state.isPlaying ? '⏸' : '▶️';
+      document.getElementById('play-text').textContent = state.isPlaying ? 'إيقاف مؤقت' : 'تشغيل';
+      document.getElementById('t2-play-text').textContent = state.isPlaying ? '⏸ إيقاف مؤقت' : '▶️ تشغيل';
+    }
+
+    // Slow Motion
+    function toggleSlowMo() {
+      state.isSlowMo = !state.isSlowMo;
+      const btn = document.getElementById('btn-slow-mo');
+      const txt = document.getElementById('slow-text');
+      if (state.isSlowMo) {
+        txt.textContent = 'حركة بطيئة: مفعّلة (0.25x)';
+        btn.classList.add('border-amber-400', 'text-amber-300');
+      } else {
+        txt.textContent = 'حركة بطيئة: إيقاف';
+        btn.classList.remove('border-amber-400', 'text-amber-300');
+      }
+    }
+
+    // Toggle Labels
+    function toggleLabels() {
+      state.showLabels = !state.showLabels;
+      document.getElementById('labels-text').textContent = state.showLabels
+        ? 'التسميات التوضيحية: مفعّلة'
+        : 'التسميات التوضيحية: مخفية';
+    }
+
+    // Trigger Single Pulse (Experiment on a stretched rope)
+    function triggerPulse() {
+      state.isPulseMode = true;
+      state.pulseStartTime = state.simTime;
+      state.ytHistory = [];
+      if (!state.isPlaying) togglePlay();
+      document.getElementById('btn-wave-mode').classList.remove('hidden');
+      showToast('تم إرسال نبضة مفردة! راقب اهتزاز الشريط الملون في مكانه.');
+    }
+
+    function setContinuousMode() {
+      state.isPulseMode = false;
+      state.ytHistory = [];
+      document.getElementById('btn-wave-mode').classList.add('hidden');
+      showToast('تمت العودة إلى وضع الموجة الجيبية المستمرة.');
+    }
+
+    // Bind Tab 1 Sliders
+    document.getElementById('slider-amp').addEventListener('input', (e) => {
+      state.amp = parseFloat(e.target.value);
+      document.getElementById('val-amp').textContent = `${state.amp.toFixed(2)} m`;
+      updatePhysicsReadouts();
+    });
+
+    document.getElementById('slider-freq').addEventListener('input', (e) => {
+      state.freq = parseFloat(e.target.value);
+      document.getElementById('val-freq').textContent = `${state.freq.toFixed(2)} Hz`;
+      updatePhysicsReadouts();
+    });
+
+    document.getElementById('slider-speed').addEventListener('input', (e) => {
+      state.speed = parseFloat(e.target.value);
+      document.getElementById('val-speed').textContent = `${state.speed.toFixed(2)} m/s`;
+      updatePhysicsReadouts();
+    });
+
+    document.getElementById('slider-probe').addEventListener('input', (e) => {
+      state.probeX = parseFloat(e.target.value);
+      document.getElementById('val-probe').textContent = `${state.probeX.toFixed(2)} m`;
+      document.getElementById('badge-probe-x').textContent = `x = ${state.probeX.toFixed(2)} m`;
+      // Rebuild recent y-t history cleanly for the new probe position
+      rebuildYtHistory();
+    });
+
+    // Bind Tab 2 Sliders
+    document.getElementById('slider-t2-freq').addEventListener('input', (e) => {
+      state.t2Freq = parseFloat(e.target.value);
+      document.getElementById('val-t2-freq').textContent = `${state.t2Freq.toFixed(1)} Hz`;
+    });
+
+    document.getElementById('slider-t2-amp').addEventListener('input', (e) => {
+      state.t2Amp = parseFloat(e.target.value);
+      document.getElementById('val-t2-amp').textContent = `${state.t2Amp.toFixed(1)}`;
+    });
+
+    // Bind Tab 3 Slider & Button
+    document.getElementById('slider-eq-dist').addEventListener('input', (e) => {
+      state.eqDistance = parseFloat(e.target.value);
+      document.getElementById('val-eq-dist').textContent = `${state.eqDistance} km`;
+      updateEarthquakeMetrics();
+    });
+
+    function updateEarthquakeMetrics() {
+      const tP = state.eqDistance / VP_KM_S;
+      const tS = state.eqDistance / VS_KM_S;
+      const dt = tS - tP;
+      document.getElementById('eq-time-p').textContent = `${tP.toFixed(1)} s`;
+      document.getElementById('eq-time-s').textContent = `${tS.toFixed(1)} s`;
+      document.getElementById('eq-warning-dt').textContent = `${dt.toFixed(1)} s`;
+    }
+
+    function triggerEarthquake() {
+      state.eqActive = true;
+      state.eqElapsed = 0;
+      state.eqPReached = false;
+      state.eqSReached = false;
+      state.seismoHistory = [];
+      if (!state.isPlaying) togglePlay();
+      document.getElementById('eq-status-badge').textContent = '🚨 انطلقت موجتا P و S من بؤرة الزلزال!';
+      document.getElementById('eq-status-badge').className = 'px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400 text-xs font-bold text-amber-300';
+      showToast(`زلزال على بُعد ${state.eqDistance} كم! راقب وصول موجة P قبل موجة S.`);
+    }
+
+    // =========================================================================
+    // PHYSICS CALCULATIONS & WAVE EVALUATION
+    // =========================================================================
+    function updatePhysicsReadouts() {
+      const T = 1 / state.freq;
+      const lambda = state.speed / state.freq;
+      const relEnergy = 0.5 * Math.pow(state.amp, 2) * Math.pow(state.freq, 2);
+
+      document.getElementById('calc-T').textContent = `${T.toFixed(2)} s`;
+      document.getElementById('calc-lambda').textContent = `${lambda.toFixed(2)} m`;
+      document.getElementById('calc-v').textContent = `${state.speed.toFixed(2)} m/s`;
+      document.getElementById('calc-E').textContent = `${relEnergy.toFixed(2)} J*`;
+    }
+
+    // Evaluate vertical displacement y(x, t)
+    function evaluateWaveY(x, t) {
+      if (state.isPulseMode) {
+        const dt = t - state.pulseStartTime;
+        const pulseCenter = state.speed * dt;
+        const pulseWidth = 0.85; // spatial half-width in meters
+        const dist = x - pulseCenter;
+        // Smooth Gaussian pulse
+        return state.amp * Math.exp(-(dist * dist) / (2 * pulseWidth * pulseWidth));
+      } else {
+        const lambda = state.speed / state.freq;
+        const k = (2 * Math.PI) / lambda;
+        const omega = 2 * Math.PI * state.freq;
+        return state.amp * Math.sin(omega * t - k * x);
+      }
+    }
+
+    function rebuildYtHistory() {
+      state.ytHistory = [];
+      const windowSpan = 8.0; // seconds shown on y-t graph
+      const startT = Math.max(0, state.simTime - windowSpan);
+      const step = 0.025;
+      for (let t = startT; t <= state.simTime; t += step) {
+        state.ytHistory.push({ t, y: evaluateWaveY(state.probeX, t) });
+      }
+    }
+
+    // =========================================================================
+    // HIGH-DPI RETINA CANVAS RESIZING
+    // =========================================================================
+    function resizeCanvas(canvas) {
+      if (!canvas || !canvas.parentElement) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function resizeAllCanvases() {
+      Object.values(canvases).forEach(resizeCanvas);
+    }
+
+    window.addEventListener('resize', resizeAllCanvases);
+
+    // =========================================================================
+    // DRAWING HELPERS (ARROWS, LABELS, GRIDS)
+    // =========================================================================
+    function drawDoubleArrow(ctx, x1, y1, x2, y2, color, label, labelOffset = { x: 0, y: -10 }) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 2;
+
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+      const headLen = 8;
+
+      // Arrowhead at (x2, y2)
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+
+      // Arrowhead at (x1, y1)
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x1 + headLen * Math.cos(angle - Math.PI / 6), y1 + headLen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x1 + headLen * Math.cos(angle + Math.PI / 6), y1 + headLen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+
+      if (label) {
+        const midX = (x1 + x2) / 2 + labelOffset.x;
+        const midY = (y1 + y2) / 2 + labelOffset.y;
+        ctx.font = 'bold 12px Cairo, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        const metrics = ctx.measureText(label);
+        const padX = 6;
+        const boxW = metrics.width + padX * 2;
+        const boxH = 20;
+
+        ctx.fillStyle = 'rgba(6, 10, 18, 0.88)';
+        ctx.beginPath();
+        ctx.roundRect(midX - boxW / 2, midY - boxH / 2, boxW, boxH, 6);
+        ctx.fill();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.fillStyle = color;
+        ctx.fillText(label, midX, midY + 1);
+      }
+      ctx.restore();
+    }
+
+    function drawTag(ctx, x, y, text, bgColor, textColor) {
+      ctx.save();
+      ctx.font = 'bold 12px Cairo, sans-serif';
+      const w = ctx.measureText(text).width + 14;
+      const h = 22;
+      ctx.fillStyle = bgColor;
+      ctx.beginPath();
+      ctx.roundRect(x - w / 2, y - h / 2, w, h, 6);
+      ctx.fill();
+      ctx.fillStyle = textColor;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, x, y + 1);
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // TAB 1 RENDERING: (y - x) AND (y - t) CANVASES
+    // =========================================================================
+    function renderTab1() {
+      renderCanvasYX();
+      renderCanvasYT();
+    }
+
+    function renderCanvasYX() {
+      const canvas = canvases.yx;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const W = rect.width;
+      const H = rect.height;
+      const ctx = canvas.getContext('2d');
+
+      ctx.clearRect(0, 0, W, H);
+
+      const padLeft = 52;
+      const padRight = 28;
+      const padTop = 32;
+      const padBottom = 34;
+      const plotW = W - padLeft - padRight;
+      const plotH = H - padTop - padBottom;
+      const centerY = padTop + plotH / 2;
+
+      const maxAmpDisplay = 3.2; // meters
+      const scaleY = (plotH / 2) / maxAmpDisplay;
+      const scaleX = plotW / state.xMax;
+
+      // 1. Subtle Grid Lines
+      ctx.strokeStyle = 'rgba(51, 65, 85, 0.35)';
+      ctx.lineWidth = 1;
+      for (let xm = 0; xm <= state.xMax; xm += 1) {
+        const px = padLeft + xm * scaleX;
+        ctx.beginPath();
+        ctx.moveTo(px, padTop);
+        ctx.lineTo(px, padTop + plotH);
+        ctx.stroke();
+
+        // X-axis tick labels
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '11px Cairo, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${xm}m`, px, H - 10);
+      }
+
+      for (let ym = -3; ym <= 3; ym += 1) {
+        const py = centerY - ym * scaleY;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, py);
+        ctx.lineTo(padLeft + plotW, py);
+        ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '11px Cairo, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(`${ym}`, padLeft - 8, py + 4);
+      }
+
+      // Axis Titles
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = 'bold 11px Cairo, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('y [m]', 10, padTop - 10);
+      ctx.textAlign = 'right';
+      ctx.fillText('x [m]', W - 10, centerY - 8);
+
+      // 2. Equilibrium Line (خط الاتزان)
+      ctx.save();
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(padLeft, centerY);
+      ctx.lineTo(padLeft + plotW, centerY);
+      ctx.stroke();
+      ctx.restore();
+
+      // 3. Continuous Glowing Sine Wave Curve
+      ctx.save();
+      ctx.strokeStyle = '#22d3ee';
+      ctx.lineWidth = 3;
+      ctx.shadowColor = 'rgba(34, 211, 238, 0.6)';
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      const samples = 240;
+      for (let i = 0; i <= samples; i++) {
+        const xm = (i / samples) * state.xMax;
+        const ym = evaluateWaveY(xm, state.simTime);
+        const px = padLeft + xm * scaleX;
+        const py = centerY - ym * scaleY;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // 4. Discrete Rope Particles (Beads vibrating vertically only)
+      const numBeads = 49;
+      for (let i = 0; i < numBeads; i++) {
+        const xm = (i / (numBeads - 1)) * state.xMax;
+        const ym = evaluateWaveY(xm, state.simTime);
+        const px = padLeft + xm * scaleX;
+        const py = centerY - ym * scaleY;
+
+        ctx.beginPath();
+        ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = i % 4 === 0 ? '#bae6fd' : '#0284c7';
+        ctx.fill();
+      }
+
+      // 5. Highlighted "Colored Ribbon" Particle at state.probeX
+      const probePx = padLeft + state.probeX * scaleX;
+      const probeYm = evaluateWaveY(state.probeX, state.simTime);
+      const probePy = centerY - probeYm * scaleY;
+
+      // Vertical dashed track showing it ONLY moves up and down
+      ctx.save();
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(probePx, centerY - state.amp * scaleY - 12);
+      ctx.lineTo(probePx, centerY + state.amp * scaleY + 12);
+      ctx.stroke();
+      ctx.restore();
+
+      // Glowing Ribbon Bead
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(probePx, probePy, 8.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#fbbf24';
+      ctx.shadowColor = '#fbbf24';
+      ctx.shadowBlur = 16;
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#fef3c7';
+      ctx.stroke();
+      ctx.restore();
+
+      // 6. Educational Annotations (Crest, Trough, Equilibrium, Amplitude A, Wavelength λ)
+      if (state.showLabels) {
+        drawTag(ctx, padLeft + 52, centerY - 14, 'خط الاتزان', 'rgba(30, 41, 59, 0.9)', '#cbd5e1');
+
+        if (!state.isPulseMode) {
+          const lambda = state.speed / state.freq;
+          const k = (2 * Math.PI) / lambda;
+          const omega = 2 * Math.PI * state.freq;
+
+          // Find first visible crest: omega*t - k*x = pi/2 => x = (omega*t - pi/2)/k
+          let firstCrestX = (omega * state.simTime - Math.PI / 2) / k;
+          while (firstCrestX < 0.3) firstCrestX += lambda;
+          while (firstCrestX - lambda >= 0.3) firstCrestX -= lambda;
+
+          const crestPx1 = padLeft + firstCrestX * scaleX;
+          const crestPy = centerY - state.amp * scaleY;
+
+          if (firstCrestX <= state.xMax - 0.3) {
+            drawTag(ctx, crestPx1, crestPy - 18, 'قمة', 'rgba(34, 211, 238, 0.2)', '#67e8f9');
+            // Amplitude A arrow from equilibrium to crest
+            drawDoubleArrow(
+              ctx,
+              crestPx1,
+              centerY,
+              crestPx1,
+              crestPy,
+              '#fb7185',
+              `A = ${state.amp.toFixed(1)}m`,
+              { x: 36, y: 0 }
+            );
+          }
+
+          // Second crest for Wavelength λ
+          const secondCrestX = firstCrestX + lambda;
+          if (secondCrestX <= state.xMax - 0.2) {
+            const crestPx2 = padLeft + secondCrestX * scaleX;
+            drawTag(ctx, crestPx2, crestPy - 18, 'قمة', 'rgba(34, 211, 238, 0.2)', '#67e8f9');
+            drawDoubleArrow(
+              ctx,
+              crestPx1,
+              crestPy - 6,
+              crestPx2,
+              crestPy - 6,
+              '#34d399',
+              `λ = ${lambda.toFixed(2)}m`,
+              { x: 0, y: -16 }
+            );
+          }
+
+          // First visible trough: omega*t - k*x = 3*pi/2
+          let firstTroughX = (omega * state.simTime - (3 * Math.PI) / 2) / k;
+          while (firstTroughX < 0.3) firstTroughX += lambda;
+          while (firstTroughX - lambda >= 0.3) firstTroughX -= lambda;
+
+          if (firstTroughX <= state.xMax - 0.3) {
+            const troughPx = padLeft + firstTroughX * scaleX;
+            const troughPy = centerY + state.amp * scaleY;
+            drawTag(ctx, troughPx, troughPy + 18, 'قاع', 'rgba(251, 113, 133, 0.2)', '#fda4af');
+          }
+        }
+      }
+    }
+
+    function renderCanvasYT() {
+      const canvas = canvases.yt;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const W = rect.width;
+      const H = rect.height;
+      const ctx = canvas.getContext('2d');
+
+      ctx.clearRect(0, 0, W, H);
+
+      const padLeft = 52;
+      const padRight = 28;
+      const padTop = 28;
+      const padBottom = 34;
+      const plotW = W - padLeft - padRight;
+      const plotH = H - padTop - padBottom;
+      const centerY = padTop + plotH / 2;
+
+      const maxAmpDisplay = 3.2;
+      const scaleY = (plotH / 2) / maxAmpDisplay;
+      const timeWindow = 8.0; // seconds visible
+      const scaleT = plotW / timeWindow;
+
+      const tMax = Math.max(timeWindow, state.simTime);
+      const tMin = tMax - timeWindow;
+
+      // 1. Grid Lines
+      ctx.strokeStyle = 'rgba(51, 65, 85, 0.35)';
+      ctx.lineWidth = 1;
+      const firstSec = Math.ceil(tMin);
+      for (let ts = firstSec; ts <= Math.floor(tMax); ts += 1) {
+        const px = padLeft + (ts - tMin) * scaleT;
+        ctx.beginPath();
+        ctx.moveTo(px, padTop);
+        ctx.lineTo(px, padTop + plotH);
+        ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '11px Cairo, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${ts}s`, px, H - 10);
+      }
+
+      for (let ym = -3; ym <= 3; ym += 1) {
+        const py = centerY - ym * scaleY;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, py);
+        ctx.lineTo(padLeft + plotW, py);
+        ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '11px Cairo, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(`${ym}`, padLeft - 8, py + 4);
+      }
+
+      // Axis Titles
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = 'bold 11px Cairo, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('y [m]', 10, padTop - 10);
+      ctx.textAlign = 'right';
+      ctx.fillText('t [s]', W - 10, centerY - 8);
+
+      // 2. Equilibrium Line
+      ctx.save();
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(padLeft, centerY);
+      ctx.lineTo(padLeft + plotW, centerY);
+      ctx.stroke();
+      ctx.restore();
+
+      // 3. Plot Recorded Time-History of the Colored Ribbon
+      if (state.ytHistory.length > 1) {
+        ctx.save();
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 3;
+        ctx.shadowColor = 'rgba(251, 191, 36, 0.5)';
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        let started = false;
+        for (let i = 0; i < state.ytHistory.length; i++) {
+          const pt = state.ytHistory[i];
+          if (pt.t < tMin) continue;
+          const px = padLeft + (pt.t - tMin) * scaleT;
+          const py = centerY - pt.y * scaleY;
+          if (!started) {
+            ctx.moveTo(px, py);
+            started = true;
+          } else {
+            ctx.lineTo(px, py);
+          }
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Current Tip Dot on (y - t)
+      const curPx = padLeft + (state.simTime - tMin) * scaleT;
+      const curY = evaluateWaveY(state.probeX, state.simTime);
+      const curPy = centerY - curY * scaleY;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(curPx, curPy, 6.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#fbbf24';
+      ctx.shadowColor = '#fbbf24';
+      ctx.shadowBlur = 14;
+      ctx.fill();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+
+      // 4. Period (T) Double Arrow between two consecutive crests on (y - t)
+      if (state.showLabels && !state.isPulseMode) {
+        const T = 1 / state.freq;
+        const omega = 2 * Math.PI * state.freq;
+        const lambda = state.speed / state.freq;
+        const k = (2 * Math.PI) / lambda;
+
+        // Crest condition: omega * t - k * probeX = pi/2 + 2*pi*n
+        const baseCrestT = (Math.PI / 2 + k * state.probeX) / omega;
+        // Find two consecutive crests inside [tMin, state.simTime]
+        let t2 = baseCrestT;
+        while (t2 > state.simTime) t2 -= T;
+        while (t2 + T <= state.simTime) t2 += T;
+        const t1 = t2 - T;
+
+        if (t1 >= tMin + 0.1 && t2 <= state.simTime) {
+          const px1 = padLeft + (t1 - tMin) * scaleT;
+          const px2 = padLeft + (t2 - tMin) * scaleT;
+          const crestPy = centerY - state.amp * scaleY;
+
+          drawDoubleArrow(
+            ctx,
+            px1,
+            crestPy - 6,
+            px2,
+            crestPy - 6,
+            '#38bdf8',
+            `T = ${T.toFixed(2)}s`,
+            { x: 0, y: -15 }
+          );
+        }
+      }
+    }
+
+    // =========================================================================
+    // TAB 2 RENDERING: TRANSVERSE VS LONGITUDINAL WAVES
+    // =========================================================================
+    function renderTab2() {
+      renderTransverseCanvas();
+      renderLongitudinalCanvas();
+    }
+
+    function renderTransverseCanvas() {
+      const canvas = canvases.trans;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const W = rect.width;
+      const H = rect.height;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, W, H);
+
+      const padX = 40;
+      const plotW = W - padX * 2;
+      const centerY = H / 2 + 8;
+      const ampPx = state.t2Amp * (H * 0.24);
+      const lambdaPx = plotW / 2.5; // 2.5 wavelengths visible
+      const k = (2 * Math.PI) / lambdaPx;
+      const omega = 2 * Math.PI * state.t2Freq;
+
+      // Propagation arrow at top
+      drawDoubleArrow(ctx, W * 0.35, 22, W * 0.65, 22, '#22d3ee', 'اتجاه انتشار الموجة', { x: 0, y: -12 });
+
+      // Equilibrium line
+      ctx.save();
+      ctx.strokeStyle = 'rgba(100, 116, 139, 0.5)';
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.moveTo(padX, centerY);
+      ctx.lineTo(W - padX, centerY);
+      ctx.stroke();
+      ctx.restore();
+
+      // Continuous rope line
+      ctx.save();
+      ctx.strokeStyle = 'rgba(34, 211, 238, 0.55)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      const count = 45;
+      for (let i = 0; i < count; i++) {
+        const px = padX + (i / (count - 1)) * plotW;
+        const py = centerY - ampPx * Math.sin(omega * state.simTime - k * (px - padX));
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // Beads + Highlighted Red Particle at index 14
+      const highlightIdx = 14;
+      for (let i = 0; i < count; i++) {
+        const px = padX + (i / (count - 1)) * plotW;
+        const py = centerY - ampPx * Math.sin(omega * state.simTime - k * (px - padX));
+
+        if (i === highlightIdx) {
+          // Vertical oscillation guide
+          ctx.save();
+          ctx.strokeStyle = 'rgba(251, 113, 133, 0.7)';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.moveTo(px, centerY - ampPx - 14);
+          ctx.lineTo(px, centerY + ampPx + 14);
+          ctx.stroke();
+          ctx.restore();
+
+          // Red particle
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(px, py, 8.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#fb7185';
+          ctx.shadowColor = '#fb7185';
+          ctx.shadowBlur = 15;
+          ctx.fill();
+          ctx.strokeStyle = '#fff';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.restore();
+        } else {
+          ctx.beginPath();
+          ctx.arc(px, py, 4, 0, Math.PI * 2);
+          ctx.fillStyle = '#38bdf8';
+          ctx.fill();
+        }
+      }
+
+      // Wavelength λ indicator between two crests
+      let firstCrestX = padX + ((omega * state.simTime - Math.PI / 2) / k);
+      while (firstCrestX < padX + 20) firstCrestX += lambdaPx;
+      while (firstCrestX - lambdaPx >= padX + 20) firstCrestX -= lambdaPx;
+
+      if (firstCrestX + lambdaPx <= W - padX - 10) {
+        drawDoubleArrow(
+          ctx,
+          firstCrestX,
+          centerY - ampPx - 10,
+          firstCrestX + lambdaPx,
+          centerY - ampPx - 10,
+          '#34d399',
+          'الطول الموجي (λ)',
+          { x: 0, y: -14 }
+        );
+      }
+    }
+
+    function renderLongitudinalCanvas() {
+      const canvas = canvases.long;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const W = rect.width;
+      const H = rect.height;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, W, H);
+
+      const padX = 40;
+      const plotW = W - padX * 2;
+      const springY = H * 0.34;
+      const particlesY = H * 0.74;
+
+      const lambdaPx = plotW / 2.5;
+      const k = (2 * Math.PI) / lambdaPx;
+      const omega = 2 * Math.PI * state.t2Freq;
+      const maxDx = state.t2Amp * 20;
+
+      // 1. Slinky Spring Coils (Top Half)
+      const numCoils = 75;
+      const coilRadius = 24;
+      ctx.save();
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let i = 0; i <= numCoils * 8; i++) {
+        const frac = i / (numCoils * 8);
+        const eqX = padX + frac * plotW;
+        const dx = maxDx * Math.sin(omega * state.simTime - k * (eqX - padX));
+        const px = eqX + dx;
+        const angle = frac * numCoils * Math.PI * 2;
+        const py = springY + Math.sin(angle) * coilRadius;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // Compression & Rarefaction Labels
+      // Compression occurs where d(dx)/dx < 0 (maximum negative slope of displacement)
+      // Since dx = A sin(wt - kx), d(dx)/dx = -A k cos(wt - kx), most negative when wt - kx = 0 (mod 2pi)
+      let compX = padX + (omega * state.simTime) / k;
+      while (compX < padX + 30) compX += lambdaPx;
+      while (compX - lambdaPx >= padX + 30) compX -= lambdaPx;
+
+      if (compX <= W - padX - 30) {
+        drawTag(ctx, compX, springY - 38, 'تضاغط', 'rgba(251, 191, 36, 0.25)', '#fde047');
+      }
+      const rareX = compX + lambdaPx / 2;
+      if (rareX <= W - padX - 30) {
+        drawTag(ctx, rareX, springY - 38, 'تخلخل', 'rgba(56, 189, 248, 0.2)', '#7dd3fc');
+      }
+      if (compX + lambdaPx <= W - padX - 20) {
+        drawTag(ctx, compX + lambdaPx, springY - 38, 'تضاغط', 'rgba(251, 191, 36, 0.25)', '#fde047');
+        drawDoubleArrow(
+          ctx,
+          compX,
+          springY + 34,
+          compX + lambdaPx,
+          springY + 34,
+          '#34d399',
+          'الطول الموجي (λ)',
+          { x: 0, y: 14 }
+        );
+      }
+
+      // 2. Air Molecules Row (Bottom Half) with Highlighted Red Particle
+      const numParticles = 42;
+      const highlightIdx = 14;
+      for (let i = 0; i < numParticles; i++) {
+        const eqX = padX + (i / (numParticles - 1)) * plotW;
+        const dx = maxDx * Math.sin(omega * state.simTime - k * (eqX - padX));
+        const px = eqX + dx;
+
+        if (i === highlightIdx) {
+          // Horizontal oscillation range bar
+          ctx.save();
+          ctx.strokeStyle = 'rgba(251, 113, 133, 0.8)';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(eqX - maxDx - 6, particlesY + 15);
+          ctx.lineTo(eqX + maxDx + 6, particlesY + 15);
+          ctx.stroke();
+          ctx.restore();
+
+          // Red particle
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(px, particlesY, 8.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#fb7185';
+          ctx.shadowColor = '#fb7185';
+          ctx.shadowBlur = 15;
+          ctx.fill();
+          ctx.strokeStyle = '#fff';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.restore();
+        } else {
+          ctx.beginPath();
+          ctx.arc(px, particlesY, 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#94a3b8';
+          ctx.fill();
+        }
+      }
+    }
+
+    // =========================================================================
+    // TAB 3 RENDERING: EARTHQUAKE P-WAVES & S-WAVES (HELWAN STATION)
+    // =========================================================================
+    function renderTab3() {
+      const canvas = canvases.eq;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const W = rect.width;
+      const H = rect.height;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, W, H);
+
+      const groundY = H * 0.42;
+      const focusX = 75;
+      const focusY = groundY + 75;
+      const stationX = W - 95;
+      const stationY = groundY;
+      const spanPx = stationX - focusX;
+
+      // Sky & Underground Layers
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
+      skyGrad.addColorStop(0, '#070d19');
+      skyGrad.addColorStop(1, '#111c33');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, W, groundY);
+
+      const earthGrad = ctx.createLinearGradient(0, groundY, 0, H);
+      earthGrad.addColorStop(0, '#1e1b18');
+      earthGrad.addColorStop(0.5, '#29221c');
+      earthGrad.addColorStop(1, '#14110f');
+      ctx.fillStyle = earthGrad;
+      ctx.fillRect(0, groundY, W, H - groundY);
+
+      // Ground Surface Line
+      ctx.strokeStyle = '#65a30d';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, groundY);
+      ctx.lineTo(W, groundY);
+      ctx.stroke();
+
+      // Distance scale arrow
+      drawDoubleArrow(
+        ctx,
+        focusX,
+        groundY - 38,
+        stationX,
+        groundY - 38,
+        '#38bdf8',
+        `المسافة d = ${state.eqDistance} km`,
+        { x: 0, y: -14 }
+      );
+
+      // Earthquake Focus (بؤرة الزلزال)
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(focusX, focusY, 12, 0, Math.PI * 2);
+      ctx.fillStyle = '#f97316';
+      ctx.shadowColor = '#f97316';
+      ctx.shadowBlur = 20;
+      ctx.fill();
+      ctx.restore();
+      drawTag(ctx, focusX, focusY + 26, 'بؤرة الزلزال', 'rgba(249, 115, 22, 0.25)', '#fdba74');
+
+      // Helwan Observatory Station (محطة الرصد بحلوان)
+      // Shake station slightly when waves arrive!
+      let stationShakeX = 0;
+      let stationShakeY = 0;
+      if (state.eqActive) {
+        const distP = state.eqElapsed * VP_KM_S;
+        const distS = state.eqElapsed * VS_KM_S;
+        if (distP >= state.eqDistance && distP <= state.eqDistance + 60) {
+          stationShakeX = Math.sin(state.eqElapsed * 45) * 3;
+        }
+        if (distS >= state.eqDistance && distS <= state.eqDistance + 90) {
+          stationShakeY = Math.sin(state.eqElapsed * 35) * 7;
+        }
+      }
+
+      ctx.save();
+      ctx.translate(stationX + stationShakeX, stationY + stationShakeY);
+      // Station building
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(-22, -26, 44, 26);
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(-22, -26, 44, 26);
+      // Radar dish
+      ctx.beginPath();
+      ctx.arc(0, -34, 12, Math.PI * 0.15, Math.PI * 0.85);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(0, -26);
+      ctx.lineTo(0, -34);
+      ctx.stroke();
+      ctx.restore();
+
+      drawTag(ctx, stationX, stationY - 58, '📡 محطة الرصد بحلوان', 'rgba(15, 23, 42, 0.9)', '#e2e8f0');
+
+      // Propagating P and S Wavefronts
+      if (state.eqActive) {
+        const distP = state.eqElapsed * VP_KM_S;
+        const distS = state.eqElapsed * VS_KM_S;
+
+        const fracP = Math.min(1.15, distP / state.eqDistance);
+        const fracS = Math.min(1.15, distS / state.eqDistance);
+
+        const radiusP = fracP * spanPx;
+        const radiusS = fracS * spanPx;
+
+        // Draw P-wave concentric arcs (Emerald)
+        ctx.save();
+        for (let rOff = 0; rOff < 3; rOff++) {
+          const r = radiusP - rOff * 12;
+          if (r > 5) {
+            ctx.beginPath();
+            ctx.arc(focusX, focusY, r, -Math.PI * 0.42, Math.PI * 0.25);
+            ctx.strokeStyle = `rgba(52, 211, 153, ${0.85 - rOff * 0.25})`;
+            ctx.lineWidth = 3 - rOff * 0.5;
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+
+        // Draw S-wave concentric arcs (Rose)
+        ctx.save();
+        for (let rOff = 0; rOff < 3; rOff++) {
+          const r = radiusS - rOff * 14;
+          if (r > 5) {
+            ctx.beginPath();
+            ctx.arc(focusX, focusY, r, -Math.PI * 0.42, Math.PI * 0.25);
+            ctx.strokeStyle = `rgba(251, 113, 133, ${0.9 - rOff * 0.25})`;
+            ctx.lineWidth = 3.5 - rOff * 0.5;
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+
+        // Labels on leading edges
+        if (fracP < 1.0) {
+          drawTag(ctx, focusX + radiusP, focusY - 12, 'P', 'rgba(16, 185, 129, 0.9)', '#022c22');
+        }
+        if (fracS < 1.0) {
+          drawTag(ctx, focusX + radiusS, focusY + 18, 'S', 'rgba(244, 63, 94, 0.9)', '#fff');
+        }
+      }
+
+      // Live Seismograph Strip at Bottom of Canvas
+      const seismoTop = H - 72;
+      const seismoH = 56;
+      const seismoCenterY = seismoTop + seismoH / 2;
+
+      ctx.fillStyle = 'rgba(6, 10, 18, 0.9)';
+      ctx.fillRect(20, seismoTop, W - 40, seismoH);
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(20, seismoTop, W - 40, seismoH);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = 'bold 11px Cairo, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText('سجل السيزموجراف الحي (محطة حلوان)', W - 28, seismoTop + 14);
+
+      if (state.seismoHistory.length > 1) {
+        ctx.save();
+        ctx.beginPath();
+        const maxPts = 220;
+        const startIdx = Math.max(0, state.seismoHistory.length - maxPts);
+        for (let i = startIdx; i < state.seismoHistory.length; i++) {
+          const item = state.seismoHistory[i];
+          const px = 28 + ((i - startIdx) / maxPts) * (W - 56);
+          const py = seismoCenterY - item.amp;
+          if (i === startIdx) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // =========================================================================
+    // MAIN 60 FPS ANIMATION LOOP
+    // =========================================================================
+    function animate(now) {
+      const rawDt = (now - state.lastFrameTime) / 1000;
+      state.lastFrameTime = now;
+      const dt = Math.min(rawDt, 0.05) * (state.isSlowMo ? 0.25 : 1.0);
+
+      if (state.isPlaying) {
+        state.simTime += dt;
+
+        // Record y-t point for Tab 1
+        state.ytHistory.push({
+          t: state.simTime,
+          y: evaluateWaveY(state.probeX, state.simTime)
+        });
+        // Keep last 10 seconds in memory
+        while (state.ytHistory.length > 0 && state.ytHistory[0].t < state.simTime - 10) {
+          state.ytHistory.shift();
+        }
+
+        // Advance Earthquake Simulation (accelerated time: 1 real sec = 18 sim sec)
+        if (state.eqActive) {
+          state.eqElapsed += dt * 18;
+          const distP = state.eqElapsed * VP_KM_S;
+          const distS = state.eqElapsed * VS_KM_S;
+
+          let seismoAmp = (Math.random() - 0.5) * 1.2; // background micro-noise
+
+          if (distP >= state.eqDistance) {
+            if (!state.eqPReached) {
+              state.eqPReached = true;
+              const badge = document.getElementById('eq-status-badge');
+              badge.textContent = `⚠️ وصلت موجات P الأولية! بدأت فترة التحذير قبل وصول S...`;
+              badge.className = 'px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400 text-xs font-bold text-emerald-300';
+            }
+            const ageP = distP - state.eqDistance;
+            if (ageP < 180) {
+              seismoAmp += Math.sin(state.eqElapsed * 3.5) * 8 * Math.exp(-ageP / 90);
+            }
+          }
+
+          if (distS >= state.eqDistance) {
+            if (!state.eqSReached) {
+              state.eqSReached = true;
+              const dtWarn = (state.eqDistance / VS_KM_S) - (state.eqDistance / VP_KM_S);
+              const badge = document.getElementById('eq-status-badge');
+              badge.textContent = `🚨 وصلت موجات S المدمرة! (فترة التحذير كانت ${dtWarn.toFixed(1)} ثانية)`;
+              badge.className = 'px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400 text-xs font-bold text-rose-300';
+            }
+            const ageS = distS - state.eqDistance;
+            if (ageS < 260) {
+              seismoAmp += Math.sin(state.eqElapsed * 2.2) * 21 * Math.exp(-ageS / 120);
+            }
+          }
+
+          state.seismoHistory.push({ amp: seismoAmp });
+          if (state.seismoHistory.length > 260) state.seismoHistory.shift();
+        }
+      }
+
+      // Render active tab
+      if (state.activeTab === 1) renderTab1();
+      else if (state.activeTab === 2) renderTab2();
+      else if (state.activeTab === 3) renderTab3();
+
+      requestAnimationFrame(animate);
+    }
+
+    // =========================================================================
+    // INITIALIZATION ON WINDOW LOAD
+    // =========================================================================
+    window.onload = function () {
+      resizeAllCanvases();
+      updatePhysicsReadouts();
+      updateEarthquakeMetrics();
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>

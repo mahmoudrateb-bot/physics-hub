@@ -1,0 +1,1781 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مختبر الفيزياء التفاعلي: الحركة التوافقية للبندول البسيط</title>
+
+  <!-- استيراد خط Cairo من Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-app: #0f172a;
+      --bg-panel: #1e293b;
+      --bg-card: #0b1120;
+      --bg-hover: #334155;
+      --border-color: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+
+      --accent-cyan: #38bdf8;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --accent-purple: #a855f7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding: 1rem;
+      min-height: 100vh;
+    }
+
+    .app-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    /* الترويسة */
+    header {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 1rem 1.4rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .header-title {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .header-title h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      color: var(--text-main);
+    }
+
+    .header-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.15rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .header-title p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* أزرار التحكم بالتشغيل */
+    .playback-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      align-items: center;
+    }
+
+    .btn {
+      font-family: 'Cairo', sans-serif;
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 0.5rem 1rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-main);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+
+    .btn:hover {
+      background: var(--bg-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-play {
+      background: var(--accent-cyan);
+      color: #0f172a;
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 15px rgba(56, 189, 248, 0.3);
+    }
+
+    .btn-play:hover {
+      background: #7dd3fc;
+    }
+
+    .btn-play.paused {
+      background: var(--accent-emerald);
+      border-color: var(--accent-emerald);
+      color: #0f172a;
+      box-shadow: 0 0 15px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-slow.active {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: var(--accent-amber);
+      color: var(--accent-amber);
+    }
+
+    /* التخطيط الرئيسي: عمودين */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr 400px;
+      gap: 1rem;
+      align-items: start;
+    }
+
+    /* العمود الرئيسي (البندول + الرسم البياني) */
+    .main-stage {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 1rem;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.75rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .panel-title {
+      font-size: 1rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* شارة تقريب الزوايا الصغيرة */
+    .shm-status-badge {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.3s ease;
+    }
+
+    .shm-status-badge.ideal {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--accent-emerald);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .shm-status-badge.nonlinear {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--accent-amber);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    /* حاوية كانفاس البندول */
+    .pendulum-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 390px;
+      background: radial-gradient(circle at 50% 15%, #162238 0%, #090d16 100%);
+      border-radius: 12px;
+      border: 1px solid #263349;
+      overflow: hidden;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .pendulum-canvas-wrap:active {
+      cursor: grabbing;
+    }
+
+    .drag-hint {
+      position: absolute;
+      bottom: 10px;
+      right: 12px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 8px;
+      pointer-events: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* تبويبات الرسم البياني الحي */
+    .graph-tabs {
+      display: flex;
+      gap: 0.4rem;
+      background: var(--bg-card);
+      padding: 0.25rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+    }
+
+    .tab-btn {
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.35rem 0.85rem;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--bg-panel);
+      color: var(--accent-cyan);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    }
+
+    /* فلاتر منحنيات الرسم البياني */
+    .curve-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .curve-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.2s;
+    }
+
+    .curve-pill input {
+      display: none;
+    }
+
+    .curve-pill .swatch {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .curve-pill.checked {
+      color: var(--text-main);
+      border-color: currentColor;
+    }
+
+    .graph-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 240px;
+      background: var(--bg-card);
+      border-radius: 12px;
+      border: 1px solid #263349;
+      overflow: hidden;
+    }
+
+    /* أشرطة الطاقة الحية داخل تبويب الطاقة */
+    .energy-bars-overlay {
+      display: none;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.6rem;
+      margin-top: 0.65rem;
+      padding: 0.6rem;
+      background: var(--bg-card);
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+    }
+
+    .energy-bars-overlay.visible {
+      display: grid;
+    }
+
+    .e-bar-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .e-bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .e-bar-track {
+      height: 7px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+      direction: ltr;
+    }
+
+    .e-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.05s linear;
+    }
+
+    /* الشريط الجانبي (التحكم والقياسات) */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    /* بطاقات القياسات الحية (Telemetry) */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.65rem;
+    }
+
+    .tele-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 0.65rem 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+
+    .tele-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .tele-sym {
+      font-family: 'Courier New', monospace;
+      font-size: 0.75rem;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 0.1rem 0.4rem;
+      border-radius: 5px;
+      direction: ltr;
+    }
+
+    .tele-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      direction: ltr;
+      text-align: right;
+    }
+
+    .tele-unit {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-right: 0.25rem;
+    }
+
+    /* بطاقة مؤقت الإيقاف وعداد الدورات */
+    .stopwatch-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 0.75rem 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .sw-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .sw-time {
+      font-family: 'Courier New', monospace;
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--accent-cyan);
+      direction: ltr;
+    }
+
+    .sw-btns {
+      display: flex;
+      gap: 0.4rem;
+    }
+
+    .btn-sm {
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0.28rem 0.6rem;
+      border-radius: 7px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-panel);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .btn-sm:hover {
+      background: var(--bg-hover);
+    }
+
+    /* منزلقات التحكم */
+    .controls-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .control-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .control-val {
+      font-family: 'Courier New', monospace;
+      font-size: 0.85rem;
+      font-weight: 800;
+      padding: 0.12rem 0.5rem;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent-cyan);
+      direction: ltr;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      background: var(--bg-card);
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      border: 2px solid #ffffff;
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.5);
+      transition: transform 0.15s;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+    }
+
+    /* أزرار الجاذبية للكواكب */
+    .planet-presets {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.35rem;
+      margin-top: 0.25rem;
+    }
+
+    .planet-btn {
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.3rem 0.2rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+    }
+
+    .planet-btn:hover {
+      border-color: var(--accent-cyan);
+      color: var(--text-main);
+    }
+
+    .planet-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    /* خيارات إظهار المتجهات */
+    .vectors-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .vector-check {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.45rem 0.75rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 700;
+      user-select: none;
+      transition: 0.2s;
+    }
+
+    .vector-check:hover {
+      border-color: #475569;
+    }
+
+    .vector-check input {
+      accent-color: var(--accent-cyan);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .vec-label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .vec-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    /* التجاوب مع الشاشات الأصغر */
+    @media (max-width: 1060px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 0.6rem;
+      }
+      .pendulum-canvas-wrap {
+        height: 320px;
+      }
+      .graph-canvas-wrap {
+        height: 210px;
+      }
+      .telemetry-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- الترويسة -->
+    <header>
+      <div class="header-title">
+        <h1>
+          <span>🕰️ مختبر الحركة التوافقية للبندول البسيط</span>
+          <span class="header-badge">محاكاة RK4 دقيقة</span>
+        </h1>
+        <p>ادرس العلاقة بين طول الخيط وعجلة الجاذبية والكتلة والزاوية، وراقب المتجهات وتحولات الطاقة لحظياً</p>
+      </div>
+
+      <div class="playback-bar">
+        <button id="btnPlayPause" class="btn btn-play">
+          <span id="iconPlay">⏸</span>
+          <span id="textPlay">إيقاف مؤقت</span>
+        </button>
+        <button id="btnSlowMo" class="btn btn-slow">
+          <span>🐢</span>
+          <span>حركة بطيئة 0.25x</span>
+        </button>
+        <button id="btnReset" class="btn">
+          <span>↺</span>
+          <span>إعادة ضبط</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- لوحة العمل الرئيسية -->
+    <div class="dashboard-grid">
+      <!-- العمود الأيسر/الرئيسي: كانفاس البندول + الرسم البياني اللحظي -->
+      <main class="main-stage">
+        <!-- بطاقة محاكاة البندول -->
+        <section class="panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <span>🔬 منصة التجربة التفاعلية</span>
+            </div>
+            <div id="shmBadge" class="shm-status-badge ideal">
+              <span>✓</span>
+              <span id="shmBadgeText">تقريب الزوايا الصغيرة (حركة توافقية بسيطة مثالية)</span>
+            </div>
+          </div>
+
+          <div class="pendulum-canvas-wrap" id="pendulumWrap">
+            <canvas id="pendulumCanvas"></canvas>
+            <div class="drag-hint">💡 اسحب الثقل مباشرة لتغيير الزاوية الابتدائية θ₀</div>
+          </div>
+        </section>
+
+        <!-- بطاقة الرسم البياني الحي (Oscilloscope) -->
+        <section class="panel">
+          <div class="panel-header">
+            <div class="graph-tabs">
+              <button class="tab-btn active" data-tab="kinematics">📈 الإزاحة والسرعة والتسارع</button>
+              <button class="tab-btn" data-tab="energy">⚡ تحولات الطاقة (KE / PE)</button>
+            </div>
+
+            <!-- خيارات إظهار المنحنيات لتبويب الحركة -->
+            <div class="curve-toggles" id="kinematicsToggles">
+              <label class="curve-pill checked" style="color: var(--accent-cyan);">
+                <input type="checkbox" id="chkCurveTheta" checked />
+                <span class="swatch" style="background: var(--accent-cyan);"></span>
+                <span>الزاوية θ(t)</span>
+              </label>
+              <label class="curve-pill checked" style="color: var(--accent-emerald);">
+                <input type="checkbox" id="chkCurveVel" checked />
+                <span class="swatch" style="background: var(--accent-emerald);"></span>
+                <span>السرعة v(t)</span>
+              </label>
+              <label class="curve-pill checked" style="color: var(--accent-rose);">
+                <input type="checkbox" id="chkCurveAcc" checked />
+                <span class="swatch" style="background: var(--accent-rose);"></span>
+                <span>التسارع a(t)</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="graph-canvas-wrap" id="graphWrap">
+            <canvas id="graphCanvas"></canvas>
+          </div>
+
+          <!-- أشرطة الطاقة اللحظية (تظهر عند تفعيل تبويب الطاقة) -->
+          <div class="energy-bars-overlay" id="energyBars">
+            <div class="e-bar-item">
+              <div class="e-bar-label" style="color: var(--accent-emerald);">
+                <span>طاقة الحركة (KE)</span>
+                <span id="valKE" dir="ltr">0.00 J</span>
+              </div>
+              <div class="e-bar-track">
+                <div class="e-bar-fill" id="barKE" style="background: var(--accent-emerald);"></div>
+              </div>
+            </div>
+
+            <div class="e-bar-item">
+              <div class="e-bar-label" style="color: var(--accent-amber);">
+                <span>طاقة الوضع (PE)</span>
+                <span id="valPE" dir="ltr">0.00 J</span>
+              </div>
+              <div class="e-bar-track">
+                <div class="e-bar-fill" id="barPE" style="background: var(--accent-amber);"></div>
+              </div>
+            </div>
+
+            <div class="e-bar-item">
+              <div class="e-bar-label" style="color: var(--accent-cyan);">
+                <span>الطاقة الميكانيكية (E)</span>
+                <span id="valTotalE" dir="ltr">0.00 J</span>
+              </div>
+              <div class="e-bar-track">
+                <div class="e-bar-fill" id="barTotalE" style="background: var(--accent-cyan); width: 100%;"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- الشريط الجانبي: القياسات + التحكم + المتجهات -->
+      <aside class="sidebar">
+        <!-- بطاقة القياسات الفيزيائية الحية -->
+        <section class="panel">
+          <div class="panel-header">
+            <div class="panel-title">📊 القياسات الفيزيائية الحية</div>
+          </div>
+
+          <div class="telemetry-grid">
+            <div class="tele-card">
+              <div class="tele-top">
+                <span>الزمن الدوري</span>
+                <span class="tele-sym">T = 2π√(L/g)</span>
+              </div>
+              <div class="tele-val" style="color: var(--accent-cyan);">
+                <span id="telePeriod">2.01</span><span class="tele-unit">s</span>
+              </div>
+            </div>
+
+            <div class="tele-card">
+              <div class="tele-top">
+                <span>التردد</span>
+                <span class="tele-sym">f = 1/T</span>
+              </div>
+              <div class="tele-val" style="color: var(--accent-emerald);">
+                <span id="teleFreq">0.50</span><span class="tele-unit">Hz</span>
+              </div>
+            </div>
+
+            <div class="tele-card">
+              <div class="tele-top">
+                <span>التردد الزاوي</span>
+                <span class="tele-sym">ω = √(g/L)</span>
+              </div>
+              <div class="tele-val" style="color: var(--accent-purple);">
+                <span id="teleOmega">3.13</span><span class="tele-unit">rad/s</span>
+              </div>
+            </div>
+
+            <div class="tele-card">
+              <div class="tele-top">
+                <span>الزاوية اللحظية</span>
+                <span class="tele-sym">θ(t)</span>
+              </div>
+              <div class="tele-val" style="color: var(--accent-amber);">
+                <span id="teleAngle">15.0°</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- مؤقت الإيقاف التفاعلي وعداد الدورات -->
+          <div class="stopwatch-card" style="margin-top: 0.65rem;">
+            <div class="sw-row">
+              <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted);">
+                ⏱️ مؤقت الإيقاف اليدوي
+              </span>
+              <span style="font-size: 0.8rem; font-weight: 700; color: var(--accent-emerald);">
+                الدورات المكتملة: <strong id="cycleCount" dir="ltr">0</strong>
+              </span>
+            </div>
+            <div class="sw-row">
+              <span class="sw-time" id="swDisplay">00.00 s</span>
+              <div class="sw-btns">
+                <button class="btn-sm" id="btnSwToggle">بدء</button>
+                <button class="btn-sm" id="btnSwReset">تصفير</button>
+                <button class="btn-sm" id="btnCycleReset" title="تصفير عداد الدورات">تصفير الدورات</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- بطاقة المتغيرات الفيزيائية -->
+        <section class="panel">
+          <div class="panel-header">
+            <div class="panel-title">🎛️ ضبط خصائص البندول</div>
+          </div>
+
+          <div class="controls-list">
+            <!-- طول الخيط -->
+            <div class="control-item">
+              <div class="control-header">
+                <span>طول الخيط (L)</span>
+                <span class="control-val" id="valL">1.00 m</span>
+              </div>
+              <input type="range" id="sliderL" min="0.20" max="2.00" step="0.05" value="1.00" />
+            </div>
+
+            <!-- عجلة الجاذبية -->
+            <div class="control-item">
+              <div class="control-header">
+                <span>عجلة الجاذبية (g)</span>
+                <span class="control-val" id="valG">9.80 m/s²</span>
+              </div>
+              <input type="range" id="sliderG" min="1.0" max="25.0" step="0.1" value="9.8" />
+              <div class="planet-presets">
+                <button class="planet-btn active" data-g="9.8">الأرض 9.8</button>
+                <button class="planet-btn" data-g="1.62">القمر 1.62</button>
+                <button class="planet-btn" data-g="3.72">المريخ 3.72</button>
+                <button class="planet-btn" data-g="24.8">المشتري 24.8</button>
+              </div>
+            </div>
+
+            <!-- كتلة الثقل -->
+            <div class="control-item">
+              <div class="control-header">
+                <span>كتلة الثقل (m) <small style="color: var(--text-muted); font-weight: 600;">(لا تؤثر على T)</small></span>
+                <span class="control-val" id="valM">0.50 kg</span>
+              </div>
+              <input type="range" id="sliderM" min="0.1" max="2.0" step="0.1" value="0.5" />
+            </div>
+
+            <!-- الزاوية الابتدائية -->
+            <div class="control-item">
+              <div class="control-header">
+                <span>الزاوية الابتدائية (θ₀)</span>
+                <span class="control-val" id="valTheta0">15°</span>
+              </div>
+              <input type="range" id="sliderTheta0" min="5" max="60" step="1" value="15" />
+            </div>
+
+            <!-- التخميد / مقاومة الهواء -->
+            <div class="control-item">
+              <div class="control-header">
+                <span>التخميد / مقاومة الهواء (b)</span>
+                <span class="control-val" id="valB">0.00</span>
+              </div>
+              <input type="range" id="sliderB" min="0" max="0.5" step="0.02" value="0" />
+            </div>
+          </div>
+        </section>
+
+        <!-- بطاقة المتجهات الفيزيائية -->
+        <section class="panel">
+          <div class="panel-header">
+            <div class="panel-title">🧭 المتجهات الفيزيائية</div>
+          </div>
+
+          <div class="vectors-grid">
+            <label class="vector-check">
+              <span class="vec-label">
+                <span class="vec-dot" style="background: var(--accent-emerald);"></span>
+                <span>متجه السرعة المماسية (v⃗)</span>
+              </span>
+              <input type="checkbox" id="chkVecVel" checked />
+            </label>
+
+            <label class="vector-check">
+              <span class="vec-label">
+                <span class="vec-dot" style="background: var(--accent-rose);"></span>
+                <span>متجه التسارع المماسي / الإرجاع (a⃗)</span>
+              </span>
+              <input type="checkbox" id="chkVecAcc" checked />
+            </label>
+
+            <label class="vector-check">
+              <span class="vec-label">
+                <span class="vec-dot" style="background: var(--accent-amber);"></span>
+                <span>تحليل قوة الوزن (mg·sinθ و mg·cosθ)</span>
+              </span>
+              <input type="checkbox" id="chkVecGravity" />
+            </label>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // ==========================================
+      // 1. الحالة الفيزيائية والواجهة
+      // ==========================================
+      const state = {
+        L: 1.0,           // طول الخيط بالمتر (0.20 - 2.00 m)
+        g: 9.8,           // عجلة الجاذبية (m/s^2)
+        m: 0.5,           // كتلة الثقل (kg)
+        theta0Deg: 15,    // الزاوية الابتدائية بالدرجات
+        b: 0.0,           // معامل التخميد (1/s)
+
+        theta: (15 * Math.PI) / 180, // الزاوية الحالية بالراديان
+        omega: 0,                    // السرعة الزاوية (rad/s)
+        simTime: 0,                  // زمن المحاكاة التراكمي
+
+        isPlaying: true,
+        slowMo: false,
+        isDragging: false,
+
+        // المتجهات
+        showVel: true,
+        showAcc: true,
+        showGravity: false,
+
+        // الرسم البياني
+        activeTab: 'kinematics', // 'kinematics' | 'energy'
+        showCurveTheta: true,
+        showCurveVel: true,
+        showCurveAcc: true,
+
+        // عداد الدورات ومؤقت الإيقاف
+        cycles: 0,
+        prevTheta: (15 * Math.PI) / 180,
+        swRunning: false,
+        swElapsed: 0
+      };
+
+      // سجل البيانات للرسم البياني الحي
+      const history = [];
+      const MAX_HISTORY_SECONDS = 8.0;
+
+      // ==========================================
+      // 2. مراجع عناصر DOM
+      // ==========================================
+      const pendulumWrap = document.getElementById('pendulumWrap');
+      const pendulumCanvas = document.getElementById('pendulumCanvas');
+      const pCtx = pendulumCanvas.getContext('2d');
+
+      const graphWrap = document.getElementById('graphWrap');
+      const graphCanvas = document.getElementById('graphCanvas');
+      const gCtx = graphCanvas.getContext('2d');
+
+      // أزرار التشغيل
+      const btnPlayPause = document.getElementById('btnPlayPause');
+      const iconPlay = document.getElementById('iconPlay');
+      const textPlay = document.getElementById('textPlay');
+      const btnSlowMo = document.getElementById('btnSlowMo');
+      const btnReset = document.getElementById('btnReset');
+
+      // شارة الزوايا الصغيرة
+      const shmBadge = document.getElementById('shmBadge');
+      const shmBadgeText = document.getElementById('shmBadgeText');
+
+      // القياسات
+      const telePeriod = document.getElementById('telePeriod');
+      const teleFreq = document.getElementById('teleFreq');
+      const teleOmega = document.getElementById('teleOmega');
+      const teleAngle = document.getElementById('teleAngle');
+
+      // المؤقت والدورات
+      const cycleCountEl = document.getElementById('cycleCount');
+      const swDisplay = document.getElementById('swDisplay');
+      const btnSwToggle = document.getElementById('btnSwToggle');
+      const btnSwReset = document.getElementById('btnSwReset');
+      const btnCycleReset = document.getElementById('btnCycleReset');
+
+      // المنزلقات
+      const sliderL = document.getElementById('sliderL');
+      const sliderG = document.getElementById('sliderG');
+      const sliderM = document.getElementById('sliderM');
+      const sliderTheta0 = document.getElementById('sliderTheta0');
+      const sliderB = document.getElementById('sliderB');
+
+      const valL = document.getElementById('valL');
+      const valG = document.getElementById('valG');
+      const valM = document.getElementById('valM');
+      const valTheta0 = document.getElementById('valTheta0');
+      const valB = document.getElementById('valB');
+
+      const planetBtns = document.querySelectorAll('.planet-btn');
+
+      // خيارات المتجهات
+      const chkVecVel = document.getElementById('chkVecVel');
+      const chkVecAcc = document.getElementById('chkVecAcc');
+      const chkVecGravity = document.getElementById('chkVecGravity');
+
+      // تبويبات الرسم البياني
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const kinematicsToggles = document.getElementById('kinematicsToggles');
+      const energyBars = document.getElementById('energyBars');
+      const chkCurveTheta = document.getElementById('chkCurveTheta');
+      const chkCurveVel = document.getElementById('chkCurveVel');
+      const chkCurveAcc = document.getElementById('chkCurveAcc');
+
+      const valKE = document.getElementById('valKE');
+      const valPE = document.getElementById('valPE');
+      const valTotalE = document.getElementById('valTotalE');
+      const barKE = document.getElementById('barKE');
+      const barPE = document.getElementById('barPE');
+
+      // ==========================================
+      // 3. ضبط أبعاد الكانفاس (HiDPI)
+      // ==========================================
+      let pWidth = 0, pHeight = 0;
+      let gWidth = 0, gHeight = 0;
+
+      function resizeCanvases() {
+        const dpr = window.devicePixelRatio || 1;
+
+        const pRect = pendulumWrap.getBoundingClientRect();
+        pWidth = pRect.width;
+        pHeight = pRect.height;
+        pendulumCanvas.width = Math.round(pWidth * dpr);
+        pendulumCanvas.height = Math.round(pHeight * dpr);
+        pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const gRect = graphWrap.getBoundingClientRect();
+        gWidth = gRect.width;
+        gHeight = gRect.height;
+        graphCanvas.width = Math.round(gWidth * dpr);
+        graphCanvas.height = Math.round(gHeight * dpr);
+        gCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener('resize', resizeCanvases);
+      resizeCanvases();
+
+      // ==========================================
+      // 4. محرك الفيزياء (RK4)
+      // ==========================================
+      function angularAcceleration(theta, omega) {
+        return -(state.g / state.L) * Math.sin(theta) - state.b * omega;
+      }
+
+      function stepRK4(dt) {
+        const th = state.theta;
+        const om = state.omega;
+
+        const k1_th = om;
+        const k1_om = angularAcceleration(th, om);
+
+        const k2_th = om + 0.5 * dt * k1_om;
+        const k2_om = angularAcceleration(th + 0.5 * dt * k1_th, om + 0.5 * dt * k1_om);
+
+        const k3_th = om + 0.5 * dt * k2_om;
+        const k3_om = angularAcceleration(th + 0.5 * dt * k2_th, om + 0.5 * dt * k2_om);
+
+        const k4_th = om + dt * k3_om;
+        const k4_om = angularAcceleration(th + dt * k3_th, om + dt * k3_om);
+
+        state.prevTheta = state.theta;
+        state.theta += (dt / 6) * (k1_th + 2 * k2_th + 2 * k3_th + k4_th);
+        state.omega += (dt / 6) * (k1_om + 2 * k2_om + 2 * k3_om + k4_om);
+        state.simTime += dt;
+
+        // حساب عدد الدورات المكتملة (عبور وضع الاتزان في الاتجاه الموجب)
+        if (state.prevTheta < 0 && state.theta >= 0 && state.omega > 0) {
+          state.cycles++;
+          cycleCountEl.textContent = state.cycles;
+        }
+      }
+
+      // ==========================================
+      // 5. تحديث القيم والشارات في الواجهة
+      // ==========================================
+      function updateTelemetry() {
+        const T = 2 * Math.PI * Math.sqrt(state.L / state.g);
+        const f = 1 / T;
+        const omegaN = Math.sqrt(state.g / state.L);
+
+        telePeriod.textContent = T.toFixed(2);
+        teleFreq.textContent = f.toFixed(2);
+        teleOmega.textContent = omegaN.toFixed(2);
+
+        valL.textContent = `${state.L.toFixed(2)} m`;
+        valG.textContent = `${state.g.toFixed(2)} m/s²`;
+        valM.textContent = `${state.m.toFixed(1)} kg`;
+        valTheta0.textContent = `${Math.round(state.theta0Deg)}°`;
+        valB.textContent = state.b.toFixed(2);
+
+        // تحديث شارة تقريب الزوايا الصغيرة
+        const absDeg = Math.abs(state.theta0Deg);
+        if (absDeg <= 15) {
+          shmBadge.className = 'shm-status-badge ideal';
+          shmBadgeText.textContent = 'تقريب الزوايا الصغيرة (حركة توافقية بسيطة مثالية)';
+        } else {
+          shmBadge.className = 'shm-status-badge nonlinear';
+          shmBadgeText.textContent = 'انحراف طفيف عن التوافقية البسيطة (زاوية كبيرة > 15°)';
+        }
+      }
+
+      function resetSimulationState(keepParams = true) {
+        if (!keepParams) {
+          state.L = 1.0;
+          state.g = 9.8;
+          state.m = 0.5;
+          state.theta0Deg = 15;
+          state.b = 0.0;
+
+          sliderL.value = 1.0;
+          sliderG.value = 9.8;
+          sliderM.value = 0.5;
+          sliderTheta0.value = 15;
+          sliderB.value = 0.0;
+          updatePlanetButtons();
+        }
+
+        state.theta = (state.theta0Deg * Math.PI) / 180;
+        state.prevTheta = state.theta;
+        state.omega = 0;
+        state.simTime = 0;
+        state.cycles = 0;
+        cycleCountEl.textContent = '0';
+        history.length = 0;
+        updateTelemetry();
+      }
+
+      function updatePlanetButtons() {
+        planetBtns.forEach((btn) => {
+          const pg = parseFloat(btn.dataset.g);
+          btn.classList.toggle('active', Math.abs(pg - state.g) < 0.05);
+        });
+      }
+
+      // ==========================================
+      // 6. مستمعو الأحداث (التحكم والسحب)
+      // ==========================================
+      sliderL.addEventListener('input', (e) => {
+        state.L = parseFloat(e.target.value);
+        updateTelemetry();
+      });
+
+      sliderG.addEventListener('input', (e) => {
+        state.g = parseFloat(e.target.value);
+        updatePlanetButtons();
+        updateTelemetry();
+      });
+
+      planetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.g = parseFloat(btn.dataset.g);
+          sliderG.value = state.g;
+          updatePlanetButtons();
+          updateTelemetry();
+        });
+      });
+
+      sliderM.addEventListener('input', (e) => {
+        state.m = parseFloat(e.target.value);
+        updateTelemetry();
+      });
+
+      sliderTheta0.addEventListener('input', (e) => {
+        state.theta0Deg = parseFloat(e.target.value);
+        state.theta = (state.theta0Deg * Math.PI) / 180;
+        state.prevTheta = state.theta;
+        state.omega = 0;
+        updateTelemetry();
+      });
+
+      sliderB.addEventListener('input', (e) => {
+        state.b = parseFloat(e.target.value);
+        updateTelemetry();
+      });
+
+      // أزرار التشغيل
+      btnPlayPause.addEventListener('click', () => {
+        state.isPlaying = !state.isPlaying;
+        if (state.isPlaying) {
+          iconPlay.textContent = '⏸';
+          textPlay.textContent = 'إيقاف مؤقت';
+          btnPlayPause.classList.remove('paused');
+        } else {
+          iconPlay.textContent = '▶';
+          textPlay.textContent = 'استئناف';
+          btnPlayPause.classList.add('paused');
+        }
+      });
+
+      btnSlowMo.addEventListener('click', () => {
+        state.slowMo = !state.slowMo;
+        btnSlowMo.classList.toggle('active', state.slowMo);
+      });
+
+      btnReset.addEventListener('click', () => {
+        resetSimulationState(false);
+      });
+
+      // مؤقت الإيقاف اليدوي
+      btnSwToggle.addEventListener('click', () => {
+        state.swRunning = !state.swRunning;
+        btnSwToggle.textContent = state.swRunning ? 'إيقاف' : 'بدء';
+      });
+
+      btnSwReset.addEventListener('click', () => {
+        state.swRunning = false;
+        state.swElapsed = 0;
+        btnSwToggle.textContent = 'بدء';
+        swDisplay.textContent = '00.00 s';
+      });
+
+      btnCycleReset.addEventListener('click', () => {
+        state.cycles = 0;
+        cycleCountEl.textContent = '0';
+      });
+
+      // المتجهات
+      chkVecVel.addEventListener('change', (e) => (state.showVel = e.target.checked));
+      chkVecAcc.addEventListener('change', (e) => (state.showAcc = e.target.checked));
+      chkVecGravity.addEventListener('change', (e) => (state.showGravity = e.target.checked));
+
+      // تبويبات الرسم البياني
+      tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          tabBtns.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.activeTab = btn.dataset.tab;
+
+          const isEnergy = state.activeTab === 'energy';
+          kinematicsToggles.style.display = isEnergy ? 'none' : 'flex';
+          energyBars.classList.toggle('visible', isEnergy);
+        });
+      });
+
+      [
+        [chkCurveTheta, 'showCurveTheta'],
+        [chkCurveVel, 'showCurveVel'],
+        [chkCurveAcc, 'showCurveAcc']
+      ].forEach(([chk, prop]) => {
+        chk.addEventListener('change', (e) => {
+          state[prop] = e.target.checked;
+          chk.parentElement.classList.toggle('checked', e.target.checked);
+        });
+      });
+
+      // السحب التفاعلي للثقل بالفأرة واللمس
+      function getPivotAndScale() {
+        const pivotX = pWidth / 2;
+        const pivotY = 44;
+        const maxRopePx = Math.min(pHeight - 95, pWidth * 0.44);
+        const pxPerMeter = maxRopePx / 2.0; // أقصى طول L = 2.0m
+        return { pivotX, pivotY, pxPerMeter };
+      }
+
+      function handlePointerDown(clientX, clientY) {
+        const rect = pendulumCanvas.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+
+        const { pivotX, pivotY, pxPerMeter } = getPivotAndScale();
+        const ropePx = state.L * pxPerMeter;
+        const bobX = pivotX + ropePx * Math.sin(state.theta);
+        const bobY = pivotY + ropePx * Math.cos(state.theta);
+
+        const dist = Math.hypot(x - bobX, y - bobY);
+        if (dist <= 45) {
+          state.isDragging = true;
+          state.omega = 0;
+        }
+      }
+
+      function handlePointerMove(clientX, clientY) {
+        if (!state.isDragging) return;
+        const rect = pendulumCanvas.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+
+        const { pivotX, pivotY } = getPivotAndScale();
+        const dx = x - pivotX;
+        const dy = Math.max(10, y - pivotY);
+
+        let angleRad = Math.atan2(dx, dy);
+        const maxRad = (60 * Math.PI) / 180;
+        angleRad = Math.max(-maxRad, Math.min(maxRad, angleRad));
+
+        state.theta = angleRad;
+        state.prevTheta = angleRad;
+        state.omega = 0;
+        state.theta0Deg = Math.round(Math.abs((angleRad * 180) / Math.PI));
+        if (state.theta0Deg < 5) state.theta0Deg = 5;
+        sliderTheta0.value = state.theta0Deg;
+        updateTelemetry();
+      }
+
+      function handlePointerUp() {
+        if (state.isDragging) {
+          state.isDragging = false;
+        }
+      }
+
+      pendulumCanvas.addEventListener('mousedown', (e) => handlePointerDown(e.clientX, e.clientY));
+      window.addEventListener('mousemove', (e) => handlePointerMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', handlePointerUp);
+
+      pendulumCanvas.addEventListener('touchstart', (e) => {
+        if (e.touches.length > 0) {
+          handlePointerDown(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+
+      window.addEventListener('touchmove', (e) => {
+        if (state.isDragging && e.touches.length > 0) {
+          handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+
+      window.addEventListener('touchend', handlePointerUp);
+
+      // ==========================================
+      // 7. دوال الرسم على كانفاس البندول
+      // ==========================================
+      function drawVectorArrow(ctx, x1, y1, vx, vy, color, label) {
+        const mag = Math.hypot(vx, vy);
+        if (mag < 6) return;
+
+        const x2 = x1 + vx;
+        const y2 = y1 + vy;
+        const angle = Math.atan2(vy, vx);
+        const headLen = 9;
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = 'round';
+
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+        ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+
+        if (label) {
+          ctx.font = 'bold 12px Cairo, sans-serif';
+          const lx = x2 + 12 * Math.cos(angle);
+          const ly = y2 + 12 * Math.sin(angle);
+          ctx.fillText(label, lx, ly);
+        }
+        ctx.restore();
+      }
+
+      function drawPendulumScene() {
+        pCtx.clearRect(0, 0, pWidth, pHeight);
+
+        const { pivotX, pivotY, pxPerMeter } = getPivotAndScale();
+        const ropePx = state.L * pxPerMeter;
+        const bobRadius = 13 + state.m * 7; // يتغير بصرياً مع الكتلة m
+
+        const bobX = pivotX + ropePx * Math.sin(state.theta);
+        const bobY = pivotY + ropePx * Math.cos(state.theta);
+
+        // 1. رسم المسطرة الجانبية المعايرة للطول (L)
+        const rulerX = 36;
+        pCtx.save();
+        pCtx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+        pCtx.fillStyle = 'rgba(148, 163, 184, 0.65)';
+        pCtx.font = '600 11px Cairo, sans-serif';
+        pCtx.lineWidth = 1;
+
+        pCtx.beginPath();
+        pCtx.moveTo(rulerX, pivotY);
+        pCtx.lineTo(rulerX, pivotY + 2.0 * pxPerMeter);
+        pCtx.stroke();
+
+        for (let mMark = 0; mMark <= 2.01; mMark += 0.25) {
+          const my = pivotY + mMark * pxPerMeter;
+          const tickW = Math.abs(mMark % 0.5) < 0.01 ? 10 : 5;
+          pCtx.beginPath();
+          pCtx.moveTo(rulerX, my);
+          pCtx.lineTo(rulerX + tickW, my);
+          pCtx.stroke();
+
+          if (Math.abs(mMark % 0.5) < 0.01) {
+            pCtx.fillText(`${mMark.toFixed(1)}m`, rulerX + 14, my + 4);
+          }
+        }
+        pCtx.restore();
+
+        // 2. رسم قوس مسار الحركة المتقطع
+        pCtx.save();
+        pCtx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
+        pCtx.setLineDash([5, 5]);
+        pCtx.lineWidth = 1.5;
+        const maxArcRad = (60 * Math.PI) / 180;
+        pCtx.beginPath();
+        pCtx.arc(pivotX, pivotY, ropePx, Math.PI / 2 - maxArcRad, Math.PI / 2 + maxArcRad);
+        pCtx.stroke();
+        pCtx.restore();
+
+        // 3. خط الاتزان الرأسي (θ = 0)
+        pCtx.save();
+        pCtx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+        pCtx.setLineDash([6, 6]);
+        pCtx.lineWidth = 1.5;
+        pCtx.beginPath();
+        pCtx.moveTo(pivotX, pivotY);
+        pCtx.lineTo(pivotX, pivotY + ropePx + 35);
+        pCtx.stroke();
+        pCtx.restore();
+
+        // 4. منقلة الزاوية اللحظية θ عند نقطة التعليق
+        const arcR = Math.min(54, ropePx * 0.45);
+        if (Math.abs(state.theta) > 0.01) {
+          pCtx.save();
+          pCtx.beginPath();
+          pCtx.moveTo(pivotX, pivotY);
+          const startA = Math.PI / 2;
+          const endA = Math.PI / 2 - state.theta;
+          pCtx.arc(pivotX, pivotY, arcR, Math.min(startA, endA), Math.max(startA, endA));
+          pCtx.closePath();
+          pCtx.fillStyle = 'rgba(245, 158, 11, 0.18)';
+          pCtx.fill();
+
+          pCtx.strokeStyle = '#f59e0b';
+          pCtx.lineWidth = 2;
+          pCtx.beginPath();
+          pCtx.arc(pivotX, pivotY, arcR, Math.min(startA, endA), Math.max(startA, endA));
+          pCtx.stroke();
+
+          // كتابة قيمة الزاوية
+          const degNow = (state.theta * 180) / Math.PI;
+          pCtx.fillStyle = '#fbbf24';
+          pCtx.font = 'bold 12px Cairo, sans-serif';
+          const textX = pivotX + (arcR + 18) * Math.sin(state.theta * 0.5);
+          const textY = pivotY + (arcR + 18) * Math.cos(state.theta * 0.5);
+          pCtx.fillText(`${degNow.toFixed(1)}°`, textX - 12, textY);
+          pCtx.restore();
+        }
+
+        // 5. رسم الخيط وسقف التعليق
+        pCtx.save();
+        // خيط البندول
+        pCtx.strokeStyle = '#cbd5e1';
+        pCtx.lineWidth = 2.5;
+        pCtx.beginPath();
+        pCtx.moveTo(pivotX, pivotY);
+        pCtx.lineTo(bobX, bobY);
+        pCtx.stroke();
+
+        // قاعدة التثبيت العلوية
+        pCtx.fillStyle = '#334155';
+        pCtx.fillRect(pivotX - 45, pivotY - 12, 90, 12);
+        pCtx.strokeStyle = '#64748b';
+        pCtx.lineWidth = 1.5;
+        pCtx.strokeRect(pivotX - 45, pivotY - 12, 90, 12);
+
+        // مسمار المحور
+        pCtx.beginPath();
+        pCtx.arc(pivotX, pivotY, 6, 0, Math.PI * 2);
+        pCtx.fillStyle = '#38bdf8';
+        pCtx.fill();
+        pCtx.restore();
+
+        // 6. رسم المتجهات الفيزيائية (قبل الثقل لتكون واضحة)
+        // اتجاه المماس الموجب (نحو زيادة theta): (cos(theta), -sin(theta))
+        const tangX = Math.cos(state.theta);
+        const tangY = -Math.sin(state.theta);
+
+        // متجه تحليل قوة الوزن (mg sinθ و mg cosθ)
+        if (state.showGravity) {
+          const gScale = 5.5 * state.m; // مقياس مناسب بصرياً
+          const mg = state.m * state.g;
+
+          // الوزن الكلي للأسفل mg
+          drawVectorArrow(pCtx, bobX, bobY, 0, mg * gScale, 'rgba(245, 158, 11, 0.45)', 'mg');
+
+          // المركبة المماسية المعيدة: -mg sin(theta)
+          const fTang = -mg * Math.sin(state.theta);
+          drawVectorArrow(pCtx, bobX, bobY, fTang * tangX * gScale, fTang * tangY * gScale, '#f59e0b', 'mg·sinθ');
+
+          // المركبة العمودية على الخيط: mg cos(theta)
+          const radX = Math.sin(state.theta);
+          const radY = Math.cos(state.theta);
+          const fRad = mg * Math.cos(state.theta);
+          drawVectorArrow(pCtx, bobX, bobY, fRad * radX * gScale, fRad * radY * gScale, '#d97706', 'mg·cosθ');
+        }
+
+        // متجه السرعة المماسية v = L * omega
+        if (state.showVel) {
+          const vTang = state.L * state.omega;
+          const vScale = 26;
+          drawVectorArrow(pCtx, bobX, bobY, vTang * tangX * vScale, vTang * tangY * vScale, '#10b981', 'v⃗');
+        }
+
+        // متجه التسارع المماسي a_t = -g sin(theta) - b * L * omega
+        if (state.showAcc) {
+          const aTang = -state.g * Math.sin(state.theta) - state.b * state.L * state.omega;
+          const aScale = 9;
+          drawVectorArrow(pCtx, bobX, bobY, aTang * tangX * aScale, aTang * tangY * aScale, '#f43f5e', 'a⃗');
+        }
+
+        // 7. رسم ثقل البندول المتوهج
+        pCtx.save();
+        const grad = pCtx.createRadialGradient(
+          bobX - bobRadius * 0.3,
+          bobY - bobRadius * 0.3,
+          bobRadius * 0.15,
+          bobX,
+          bobY,
+          bobRadius
+        );
+        grad.addColorStop(0, '#7dd3fc');
+        grad.addColorStop(0.55, '#0284c7');
+        grad.addColorStop(1, '#0c4a6e');
+
+        pCtx.shadowColor = 'rgba(56, 189, 248, 0.55)';
+        pCtx.shadowBlur = 16;
+        pCtx.beginPath();
+        pCtx.arc(bobX, bobY, bobRadius, 0, Math.PI * 2);
+        pCtx.fillStyle = grad;
+        pCtx.fill();
+
+        pCtx.lineWidth = 2;
+        pCtx.strokeStyle = '#e0f2fe';
+        pCtx.stroke();
+
+        // كتابة الكتلة داخل الثقل
+        pCtx.shadowBlur = 0;
+        pCtx.fillStyle = '#ffffff';
+        pCtx.font = 'bold 11px Cairo, sans-serif';
+        pCtx.textAlign = 'center';
+        pCtx.textBaseline = 'middle';
+        pCtx.fillText(`${state.m.toFixed(1)}kg`, bobX, bobY);
+        pCtx.restore();
+      }
+
+      // ==========================================
+      // 8. رسم المنحنيات الحية (Oscilloscope Graph)
+      // ==========================================
+      function drawLiveGraph() {
+        gCtx.clearRect(0, 0, gWidth, gHeight);
+
+        const padLeft = 45;
+        const padRight = 18;
+        const padTop = 20;
+        const padBottom = 26;
+        const plotW = gWidth - padLeft - padRight;
+        const plotH = gHeight - padTop - padBottom;
+
+        // الشبكة الخلفية
+        gCtx.save();
+        gCtx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+        gCtx.lineWidth = 1;
+        for (let i = 0; i <= 4; i++) {
+          const y = padTop + (plotH * i) / 4;
+          gCtx.beginPath();
+          gCtx.moveTo(padLeft, y);
+          gCtx.lineTo(padLeft + plotW, y);
+          gCtx.stroke();
+        }
+        for (let i = 0; i <= 8; i++) {
+          const x = padLeft + (plotW * i) / 8;
+          gCtx.beginPath();
+          gCtx.moveTo(x, padTop);
+          gCtx.lineTo(x, padTop + plotH);
+          gCtx.stroke();
+        }
+        gCtx.restore();
+
+        if (history.length < 2) return;
+
+        const latestT = history[history.length - 1].t;
+        const minT = Math.max(0, latestT - MAX_HISTORY_SECONDS);
+        const spanT = Math.max(MAX_HISTORY_SECONDS, latestT - minT);
+
+        const mapX = (t) => padLeft + ((t - minT) / spanT) * plotW;
+
+        if (state.activeTab === 'kinematics') {
+          const midY = padTop + plotH / 2;
+
+          // خط الصفر المركزي
+          gCtx.save();
+          gCtx.strokeStyle = 'rgba(226, 232, 240, 0.35)';
+          gCtx.lineWidth = 1.2;
+          gCtx.beginPath();
+          gCtx.moveTo(padLeft, midY);
+          gCtx.lineTo(padLeft + plotW, midY);
+          gCtx.stroke();
+
+          gCtx.fillStyle = '#94a3b8';
+          gCtx.font = '600 11px Cairo, sans-serif';
+          gCtx.textAlign = 'right';
+          gCtx.fillText('+Max', padLeft - 6, padTop + 8);
+          gCtx.fillText('0', padLeft - 6, midY + 4);
+          gCtx.fillText('-Max', padLeft - 6, padTop + plotH);
+          gCtx.restore();
+
+          // حساب القيم العظمى للتطبيع البصري الواضح
+          const maxTheta = Math.max(0.2, (state.theta0Deg * Math.PI) / 180);
+          const omegaN = Math.sqrt(state.g / state.L);
+          const maxVel = Math.max(0.5, state.L * omegaN * maxTheta);
+          const maxAcc = Math.max(1.0, state.g * Math.sin(maxTheta));
+
+          const drawSeries = (getter, maxVal, color) => {
+            gCtx.save();
+            gCtx.strokeStyle = color;
+            gCtx.lineWidth = 2.4;
+            gCtx.beginPath();
+            let started = false;
+            for (let i = 0; i < history.length; i++) {
+              const pt = history[i];
+              if (pt.t < minT) continue;
+              const x = mapX(pt.t);
+              const norm = Math.max(-1.1, Math.min(1.1, getter(pt) / maxVal));
+              const y = midY - norm * (plotH * 0.44);
+              if (!started) {
+                gCtx.moveTo(x, y);
+                started = true;
+              } else {
+                gCtx.lineTo(x, y);
+              }
+            }
+            gCtx.stroke();
+            gCtx.restore();
+          };
+
+          if (state.showCurveTheta) drawSeries((p) => p.theta, maxTheta, '#38bdf8');
+          if (state.showCurveVel) drawSeries((p) => p.v, maxVel, '#10b981');
+          if (state.showCurveAcc) drawSeries((p) => p.a, maxAcc, '#f43f5e');
+        } else {
+          // تبويب الطاقة (KE, PE, Total E)
+          const baseY = padTop + plotH;
+          let maxE = 0.01;
+          for (let i = 0; i < history.length; i++) {
+            if (history[i].totalE > maxE) maxE = history[i].totalE;
+          }
+
+          gCtx.save();
+          gCtx.fillStyle = '#94a3b8';
+          gCtx.font = '600 11px Cairo, sans-serif';
+          gCtx.textAlign = 'right';
+          gCtx.fillText(`${maxE.toFixed(2)} J`, padLeft - 6, padTop + 10);
+          gCtx.fillText('0 J', padLeft - 6, baseY);
+          gCtx.restore();
+
+          const drawEnergyCurve = (getter, color, dashed = false) => {
+            gCtx.save();
+            gCtx.strokeStyle = color;
+            gCtx.lineWidth = 2.4;
+            if (dashed) gCtx.setLineDash([6, 4]);
+            gCtx.beginPath();
+            let started = false;
+            for (let i = 0; i < history.length; i++) {
+              const pt = history[i];
+              if (pt.t < minT) continue;
+              const x = mapX(pt.t);
+              const y = baseY - (getter(pt) / maxE) * (plotH * 0.9);
+              if (!started) {
+                gCtx.moveTo(x, y);
+                started = true;
+              } else {
+                gCtx.lineTo(x, y);
+              }
+            }
+            gCtx.stroke();
+            gCtx.restore();
+          };
+
+          drawEnergyCurve((p) => p.totalE, '#38bdf8', true);
+          drawEnergyCurve((p) => p.pe, '#f59e0b', false);
+          drawEnergyCurve((p) => p.ke, '#10b981', false);
+        }
+      }
+
+      // ==========================================
+      // 9. حلقة المحاكاة الرئيسية
+      // ==========================================
+      let lastFrameTime = null;
+
+      function mainLoop(timestamp) {
+        if (!lastFrameTime) lastFrameTime = timestamp;
+        const rawDt = Math.min((timestamp - lastFrameTime) / 1000, 0.05);
+        lastFrameTime = timestamp;
+
+        if (state.isPlaying && !state.isDragging) {
+          const timeScale = state.slowMo ? 0.25 : 1.0;
+          const dt = rawDt * timeScale;
+
+          // تقسيم الخطوة الزمنية إلى 4 خطوات فرعية لثبات عالٍ جداً
+          const subSteps = 4;
+          const subDt = dt / subSteps;
+          for (let s = 0; s < subSteps; s++) {
+            stepRK4(subDt);
+          }
+
+          if (state.swRunning) {
+            state.swElapsed += dt;
+            swDisplay.textContent = `${state.swElapsed.toFixed(2)} s`;
+          }
+        }
+
+        // حساب القيم اللحظية الحالية
+        const degNow = (state.theta * 180) / Math.PI;
+        teleAngle.textContent = `${degNow.toFixed(1)}°`;
+
+        const v = state.L * state.omega;
+        const a = -state.g * Math.sin(state.theta) - state.b * v;
+        const ke = 0.5 * state.m * v * v;
+        const pe = state.m * state.g * state.L * (1 - Math.cos(state.theta));
+        const totalE = ke + pe;
+
+        // تحديث أشرطة الطاقة
+        valKE.textContent = `${ke.toFixed(2)} J`;
+        valPE.textContent = `${pe.toFixed(2)} J`;
+        valTotalE.textContent = `${totalE.toFixed(2)} J`;
+        const denomE = Math.max(0.0001, totalE);
+        barKE.style.width = `${Math.min(100, (ke / denomE) * 100)}%`;
+        barPE.style.width = `${Math.min(100, (pe / denomE) * 100)}%`;
+
+        // تسجيل نقطة جديدة في السجل عند الحركة
+        if ((state.isPlaying && !state.isDragging) || history.length === 0) {
+          history.push({
+            t: state.simTime,
+            theta: state.theta,
+            v,
+            a,
+            ke,
+            pe,
+            totalE
+          });
+
+          while (history.length > 2 && history[0].t < state.simTime - MAX_HISTORY_SECONDS - 0.5) {
+            history.shift();
+          }
+        }
+
+        drawPendulumScene();
+        drawLiveGraph();
+
+        requestAnimationFrame(mainLoop);
+      }
+
+      // بدء التشغيل
+      updateTelemetry();
+      requestAnimationFrame(mainLoop);
+    })();
+  </script>
+</body>
+</html>
