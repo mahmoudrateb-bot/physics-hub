@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="مكتبة محاكيات الفيزياء والعلوم التفاعلية للعمل أوفلاين أثناء الشرح في الفصل وعبر Zoom.">
+  <meta name="description" content="مكتبة محاكيات الفيزياء والعلوم التفاعلية للعمل أوفلاين.">
   <meta name="theme-color" content="#0b252c" id="themeColorMeta">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -193,14 +193,6 @@
       font-weight: 700;
       line-height: 1.25;
       color: var(--text);
-    }
-
-    .brand-subtitle {
-      margin: 2px 0 0;
-      font-family: var(--font-academic);
-      font-size: 1.05rem;
-      color: var(--text-muted);
-      line-height: 1.4;
     }
 
     .header-actions {
@@ -728,7 +720,6 @@
         <img src="./icon.svg" alt="شعار مكتبة المحاكيات" class="brand-logo" width="48" height="48">
         <div class="brand-text">
           <h1 class="brand-title" id="appTitle">مكتبة محاكيات الفيزياء والعلوم</h1>
-          <p class="brand-subtitle">منصة عرض تفاعلية أوفلاين للشرح في الفصل وعبر Zoom</p>
         </div>
       </div>
 
@@ -783,7 +774,7 @@
             type="search"
             id="searchInput"
             class="search-input"
-            placeholder="ابحث عن درس أو مفهوم (مثال: بندول، موجات، كثافة)..."
+            placeholder="ابحث عن درس أو مفهوم (مثال: بندول، موجات، نابض)..."
             autocomplete="off"
             aria-label="ابحث في الدروس"
           >
@@ -866,9 +857,7 @@
 
       var BASE_STAGES = [
         'الكل',
-        'المرحلة الإعدادية',
-        'أولى ثانوي علوم متكاملة',
-        'فيزياء وميكانيكا الثانوي'
+        'فيزياء 2 ثانوي بكالوريا'
       ];
 
       var state = {
@@ -1085,7 +1074,7 @@
 
         var stageBadge = document.createElement('span');
         stageBadge.className = 'badge badge-stage';
-        stageBadge.textContent = lesson.stage || 'علوم وفيزياء';
+        stageBadge.textContent = lesson.stage || 'فيزياء 2 ثانوي بكالوريا';
 
         var typeBadge = document.createElement('span');
         typeBadge.className = 'badge ' + (external ? 'badge-external' : 'badge-local');
