@@ -1,0 +1,2237 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#070b14">
+    <title>محاكاة الحركة التوافقية البسيطة — الملف الزنبركي الرأسي</title>
+    <style>
+        :root {
+            --bg-dark: #070b14;
+            --bg-canvas: #060a12;
+            --panel-bg: rgba(15, 23, 42, 0.88);
+            --panel-subtle: rgba(15, 23, 42, 0.55);
+            --card-bg: #0f172a;
+            --border-color: rgba(51, 65, 85, 0.72);
+            --border-soft: #1e293b;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --text-dim: #64748b;
+
+            --cyan: #22d3ee;
+            --blue: #38bdf8;
+            --blue-deep: #2563eb;
+            --indigo: #818cf8;
+            --purple: #a78bfa;
+            --emerald: #34d399;
+            --rose: #fb7185;
+            --amber: #fbbf24;
+
+            --font-sans: 'Cairo', 'Tajawal', 'Segoe UI', 'Tahoma', 'Noto Sans Arabic', system-ui, -apple-system, sans-serif;
+            --font-mono: 'JetBrains Mono', 'Cascadia Code', 'Consolas', 'Courier New', monospace;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            line-height: 1.5;
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(34, 211, 238, 0.065) 0%, transparent 45%),
+                radial-gradient(circle at 85% 80%, rgba(251, 191, 36, 0.045) 0%, transparent 45%),
+                radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.025) 0%, transparent 60%);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .math-ltr {
+            direction: ltr;
+            display: inline-block;
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+            unicode-bidi: isolate;
+        }
+
+        /* Header */
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: rgba(10, 15, 28, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-soft);
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+        }
+
+        .header-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0.85rem 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .brand-group {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+        }
+
+        .brand-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 0.8rem;
+            background: linear-gradient(135deg, rgba(129, 140, 248, 0.22), rgba(37, 99, 235, 0.3));
+            border: 1px solid rgba(129, 140, 248, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 0 18px rgba(129, 140, 248, 0.18);
+        }
+
+        .brand-icon svg {
+            width: 26px;
+            height: 26px;
+            color: var(--indigo);
+        }
+
+        .brand-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: -0.01em;
+            line-height: 1.3;
+        }
+
+        .brand-subtitle {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 0.1rem;
+        }
+
+        .hint-pill {
+            display: none;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(30, 41, 59, 0.75);
+            border: 1px solid rgba(51, 65, 85, 0.85);
+            padding: 0.4rem 0.9rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            color: #cbd5e1;
+        }
+
+        .hint-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--emerald);
+            box-shadow: 0 0 10px var(--emerald);
+            animation: pulseDot 2s infinite;
+            flex-shrink: 0;
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(0.85); }
+        }
+
+        /* Main container */
+        .main-content {
+            flex: 1;
+            max-width: 1280px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 1.15rem 0.85rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        /* Panels */
+        .glass-panel {
+            background: var(--panel-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.65);
+        }
+
+        .sim-section {
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Toolbar */
+        .sim-toolbar {
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            padding: 0.75rem 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.6);
+        }
+
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn {
+            font-family: var(--font-sans);
+            font-size: 0.84rem;
+            font-weight: 700;
+            padding: 0.5rem 0.9rem;
+            border-radius: 0.72rem;
+            border: 1px solid var(--border-color);
+            background: #1e293b;
+            color: #e2e8f0;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.42rem;
+            transition: transform 0.12s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+            user-select: none;
+        }
+
+        .btn:hover {
+            background: #273449;
+            border-color: #475569;
+            color: #ffffff;
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        .btn svg {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #06b6d4, #2563eb);
+            border-color: rgba(34, 211, 238, 0.5);
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(6, 182, 212, 0.25);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #22d3ee, #3b82f6);
+            box-shadow: 0 6px 18px rgba(34, 211, 238, 0.35);
+        }
+
+        .btn-primary.is-paused {
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-color: rgba(52, 211, 153, 0.55);
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.28);
+        }
+
+        .btn-primary.is-paused:hover {
+            background: linear-gradient(135deg, #34d399, #10b981);
+        }
+
+        .btn-step svg {
+            color: var(--cyan);
+        }
+
+        .btn-slow svg {
+            color: var(--amber);
+        }
+
+        .btn-slow.slow-active {
+            background: rgba(251, 191, 36, 0.16);
+            border-color: var(--amber);
+            color: #fde68a;
+            box-shadow: 0 0 14px rgba(251, 191, 36, 0.2);
+        }
+
+        .btn-reset:hover {
+            background: rgba(244, 63, 94, 0.16);
+            border-color: rgba(251, 113, 133, 0.6);
+            color: #fda4af;
+        }
+
+        /* Checkboxes bar */
+        .checkbox-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.7rem;
+            background: rgba(6, 10, 18, 0.75);
+            border: 1px solid var(--border-soft);
+            padding: 0.42rem 0.85rem;
+            border-radius: 0.75rem;
+        }
+
+        .checkbox-bar-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .chk-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.38rem;
+            cursor: pointer;
+            user-select: none;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        .chk-item input[type="checkbox"] {
+            width: 15px;
+            height: 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            accent-color: var(--cyan);
+        }
+
+        .chk-cyan { color: var(--cyan); }
+        .chk-cyan input { accent-color: #22d3ee; }
+        .chk-blue { color: var(--blue); }
+        .chk-blue input { accent-color: #38bdf8; }
+        .chk-amber { color: var(--amber); }
+        .chk-amber input { accent-color: #fbbf24; }
+        .chk-emerald { color: var(--emerald); }
+        .chk-emerald input { accent-color: #34d399; }
+        .chk-rose { color: var(--rose); }
+        .chk-rose input { accent-color: #fb7185; }
+
+        /* Grid layout */
+        .grid-12 {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.25rem;
+        }
+
+        .right-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .panel-pad {
+            padding: 1.15rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            border-bottom: 1px solid var(--border-soft);
+            padding-bottom: 0.7rem;
+            margin-bottom: 0.95rem;
+        }
+
+        .panel-header-bar {
+            background: rgba(15, 23, 42, 0.95);
+            border-bottom: 1px solid var(--border-soft);
+            padding: 0.72rem 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        .panel-title {
+            font-size: 0.98rem;
+            font-weight: 800;
+            color: #f8fafc;
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+        }
+
+        .title-accent {
+            width: 8px;
+            height: 22px;
+            border-radius: 999px;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        .accent-indigo { background: var(--indigo); box-shadow: 0 0 10px rgba(129, 140, 248, 0.65); }
+        .accent-blue { background: var(--blue); box-shadow: 0 0 10px rgba(56, 189, 248, 0.6); }
+        .accent-emerald { background: var(--emerald); box-shadow: 0 0 10px rgba(52, 211, 153, 0.6); }
+        .accent-amber { background: var(--amber); box-shadow: 0 0 10px rgba(251, 191, 36, 0.6); }
+        .accent-purple { background: var(--purple); box-shadow: 0 0 10px rgba(167, 139, 250, 0.6); }
+
+        .panel-note {
+            font-size: 0.74rem;
+            color: var(--text-dim);
+            font-weight: 600;
+        }
+
+        .time-badge {
+            font-size: 0.76rem;
+            font-weight: 700;
+            background: #060a12;
+            border: 1px solid #1e293b;
+            color: #cbd5e1;
+            padding: 0.28rem 0.7rem;
+            border-radius: 0.55rem;
+        }
+
+        .time-badge span {
+            color: var(--cyan);
+        }
+
+        /* Vertical simulation canvas wrapper */
+        .sim-canvas-wrap {
+            position: relative;
+            flex: 1;
+            min-height: 470px;
+            background: var(--bg-canvas);
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.85);
+            user-select: none;
+        }
+
+        #simCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            touch-action: none;
+        }
+
+        .canvas-grab { cursor: grab; }
+        .canvas-grabbing { cursor: grabbing; }
+
+        .drag-badge {
+            position: absolute;
+            top: 0.75rem;
+            left: 0.75rem;
+            background: rgba(245, 158, 11, 0.94);
+            color: #0b0f19;
+            font-size: 0.74rem;
+            font-weight: 800;
+            padding: 0.3rem 0.78rem;
+            border-radius: 999px;
+            box-shadow: 0 4px 16px rgba(245, 158, 11, 0.35);
+            pointer-events: none;
+        }
+
+        .limit-badge {
+            position: absolute;
+            bottom: 0.75rem;
+            left: 0.75rem;
+            right: 0.75rem;
+            background: rgba(225, 29, 72, 0.92);
+            color: #fff1f2;
+            font-size: 0.74rem;
+            font-weight: 700;
+            padding: 0.42rem 0.75rem;
+            border-radius: 0.7rem;
+            text-align: center;
+            border: 1px solid rgba(251, 113, 133, 0.5);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+            pointer-events: none;
+        }
+
+        /* Sliders grid */
+        .sliders-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.85rem;
+        }
+
+        .slider-card {
+            background: rgba(6, 10, 18, 0.62);
+            border: 1px solid var(--border-soft);
+            border-radius: 0.82rem;
+            padding: 0.75rem 0.85rem;
+        }
+
+        .slider-card-amber {
+            background: rgba(251, 191, 36, 0.065);
+            border: 1px solid rgba(251, 191, 36, 0.32);
+            border-radius: 0.85rem;
+            padding: 0.85rem;
+        }
+
+        .slider-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.45rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .slider-label {
+            font-size: 0.83rem;
+            font-weight: 700;
+            color: #e2e8f0;
+        }
+
+        .slider-label-amber {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: #fde68a;
+        }
+
+        .val-badge {
+            font-size: 0.74rem;
+            font-weight: 700;
+            padding: 0.2rem 0.58rem;
+            border-radius: 0.5rem;
+            border: 1px solid transparent;
+        }
+
+        .badge-blue { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.35); }
+        .badge-indigo { background: rgba(129, 140, 248, 0.14); color: #c7d2fe; border-color: rgba(129, 140, 248, 0.35); }
+        .badge-emerald { background: rgba(52, 211, 153, 0.14); color: #6ee7b7; border-color: rgba(52, 211, 153, 0.35); }
+        .badge-rose { background: rgba(251, 113, 133, 0.14); color: #fda4af; border-color: rgba(251, 113, 133, 0.35); }
+        .badge-amber { background: rgba(251, 191, 36, 0.18); color: #fde68a; border-color: rgba(251, 191, 36, 0.42); }
+
+        .slider-bounds {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.69rem;
+            color: var(--text-dim);
+            margin-top: 0.3rem;
+        }
+
+        .gravity-note {
+            font-size: 0.72rem;
+            color: rgba(253, 230, 138, 0.88);
+            margin-top: 0.45rem;
+        }
+
+        .planet-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.38rem;
+        }
+
+        .planet-btn {
+            font-family: var(--font-sans);
+            font-size: 0.74rem;
+            font-weight: 700;
+            padding: 0.28rem 0.6rem;
+            border-radius: 0.55rem;
+            border: 1px solid #334155;
+            background: #0f172a;
+            color: #cbd5e1;
+            cursor: pointer;
+            transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .planet-btn:hover {
+            background: #1e293b;
+            border-color: #475569;
+            color: #ffffff;
+        }
+
+        .planet-btn.planet-active {
+            background: linear-gradient(135deg, #0284c7, #2563eb);
+            border-color: rgba(56, 189, 248, 0.7);
+            color: #ffffff;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.28);
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 8px;
+            border-radius: 999px;
+            background: #1e293b;
+            border: 1px solid #334155;
+            outline: none;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 19px;
+            height: 19px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0b1220;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.75);
+            cursor: pointer;
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.14);
+            background: #7dd3fc;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 19px;
+            height: 19px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0b1220;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.75);
+            cursor: pointer;
+        }
+
+        input[type="range"].thumb-indigo::-webkit-slider-thumb { background: #818cf8; box-shadow: 0 0 12px rgba(129, 140, 248, 0.75); }
+        input[type="range"].thumb-indigo::-moz-range-thumb { background: #818cf8; box-shadow: 0 0 12px rgba(129, 140, 248, 0.75); }
+
+        input[type="range"].thumb-emerald::-webkit-slider-thumb { background: #34d399; box-shadow: 0 0 12px rgba(52, 211, 153, 0.75); }
+        input[type="range"].thumb-emerald::-moz-range-thumb { background: #34d399; box-shadow: 0 0 12px rgba(52, 211, 153, 0.75); }
+
+        input[type="range"].thumb-rose::-webkit-slider-thumb { background: #fb7185; box-shadow: 0 0 12px rgba(251, 113, 133, 0.75); }
+        input[type="range"].thumb-rose::-moz-range-thumb { background: #fb7185; box-shadow: 0 0 12px rgba(251, 113, 133, 0.75); }
+
+        input[type="range"].thumb-amber::-webkit-slider-thumb { background: #fbbf24; box-shadow: 0 0 12px rgba(251, 191, 36, 0.75); }
+        input[type="range"].thumb-amber::-moz-range-thumb { background: #fbbf24; box-shadow: 0 0 12px rgba(251, 191, 36, 0.75); }
+
+        /* Readouts & Constants */
+        .readouts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.65rem;
+            margin-bottom: 0.85rem;
+        }
+
+        .readout-card {
+            border-radius: 0.8rem;
+            padding: 0.68rem 0.5rem;
+            text-align: center;
+            border: 1px solid transparent;
+        }
+
+        .readout-card .r-label {
+            font-size: 0.71rem;
+            font-weight: 700;
+            margin-bottom: 0.2rem;
+        }
+
+        .readout-card .r-val {
+            font-size: 0.96rem;
+            font-weight: 800;
+        }
+
+        .rc-blue { background: rgba(56, 189, 248, 0.1); border-color: rgba(56, 189, 248, 0.3); }
+        .rc-blue .r-label { color: #7dd3fc; }
+        .rc-blue .r-val { color: #e0f2fe; }
+
+        .rc-emerald { background: rgba(52, 211, 153, 0.1); border-color: rgba(52, 211, 153, 0.3); }
+        .rc-emerald .r-label { color: #6ee7b7; }
+        .rc-emerald .r-val { color: #d1fae5; }
+
+        .rc-purple { background: rgba(167, 139, 250, 0.1); border-color: rgba(167, 139, 250, 0.3); }
+        .rc-purple .r-label { color: #ddd6fe; }
+        .rc-purple .r-val { color: #f3e8ff; }
+
+        .rc-rose { background: rgba(251, 113, 133, 0.1); border-color: rgba(251, 113, 133, 0.3); }
+        .rc-rose .r-label { color: #fda4af; }
+        .rc-rose .r-val { color: #ffe4e6; }
+
+        .constants-box {
+            background: rgba(6, 10, 18, 0.65);
+            border: 1px solid var(--border-soft);
+            border-radius: 0.85rem;
+            padding: 0.75rem;
+            margin-bottom: 0.9rem;
+        }
+
+        .constants-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.58rem;
+            text-align: center;
+        }
+
+        .const-item {
+            background: #0f172a;
+            border: 1px solid #1e293b;
+            border-radius: 0.6rem;
+            padding: 0.5rem 0.35rem;
+        }
+
+        .const-item .c-label {
+            font-size: 0.68rem;
+            color: var(--text-muted);
+        }
+
+        .const-item .c-val {
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: #f1f5f9;
+            margin-top: 0.18rem;
+        }
+
+        .c-val.v-amber { color: var(--amber); }
+
+        /* Formulas Box */
+        .formulas-box {
+            background: linear-gradient(135deg, rgba(14, 23, 42, 0.95), rgba(8, 13, 25, 0.98));
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-radius: 0.85rem;
+            padding: 0.78rem;
+            margin-top: auto;
+        }
+
+        .formulas-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.5rem;
+            font-size: 0.74rem;
+        }
+
+        .formula-pill {
+            background: rgba(30, 41, 59, 0.55);
+            border: 1px solid rgba(51, 65, 85, 0.6);
+            border-radius: 0.6rem;
+            padding: 0.48rem 0.68rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.4rem;
+        }
+
+        .formula-pill .f-name { color: #cbd5e1; }
+        .f-amber { color: var(--amber); font-weight: 700; }
+        .f-rose { color: var(--rose); font-weight: 700; }
+        .f-blue { color: #7dd3fc; font-weight: 700; }
+
+        /* Energy & Graph Canvas Boxes */
+        .chart-desc {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 0.75rem;
+        }
+
+        .chart-canvas-wrap {
+            flex: 1;
+            position: relative;
+            min-height: 250px;
+            background: var(--bg-canvas);
+            border: 1px solid var(--border-soft);
+            border-radius: 0.85rem;
+            overflow: hidden;
+            box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.8);
+        }
+
+        .chart-canvas-wrap canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .energy-badge {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: #ddd6fe;
+            background: rgba(167, 139, 250, 0.14);
+            border: 1px solid rgba(167, 139, 250, 0.35);
+            padding: 0.22rem 0.6rem;
+            border-radius: 0.5rem;
+        }
+
+        /* Footer */
+        .site-footer {
+            background: rgba(10, 15, 28, 0.9);
+            border-top: 1px solid var(--border-soft);
+            padding: 0.75rem 1rem;
+            text-align: center;
+            font-size: 0.74rem;
+            color: var(--text-dim);
+            margin-top: 0.5rem;
+        }
+
+        /* Responsive Breakpoints */
+        @media (min-width: 640px) {
+            .main-content { padding: 1.25rem 1.35rem; }
+            .brand-title { font-size: 1.32rem; }
+            .brand-subtitle { font-size: 0.84rem; }
+            .sim-canvas-wrap { min-height: 520px; }
+            .sliders-grid { grid-template-columns: repeat(2, 1fr); }
+            .span-2 { grid-column: span 2; }
+            .readouts-grid { grid-template-columns: repeat(4, 1fr); }
+            .readout-card .r-val { font-size: 1.02rem; }
+            .constants-grid { grid-template-columns: repeat(4, 1fr); }
+            .formulas-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        @media (min-width: 768px) {
+            .hint-pill { display: flex; }
+        }
+
+        @media (min-width: 1024px) {
+            .grid-12 {
+                grid-template-columns: repeat(12, 1fr);
+            }
+            .col-span-5 { grid-column: span 5; }
+            .col-span-7 { grid-column: span 7; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- الشريط العلوي (Header) -->
+    <header class="site-header">
+        <div class="header-inner">
+            <div class="brand-group">
+                <div class="brand-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 3h16M12 3v3l-4 2.5 8 3-8 3 8 3-4 2.5v2"/>
+                        <rect x="8" y="20" width="8" height="3" rx="1"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="brand-title">محاكاة الحركة التوافقية البسيطة — الملف الزنبركي الرأسي</h1>
+                    <p class="brand-subtitle">دراسة الاتزان السكوني تحت تأثير الجاذبية، المتجهات اللحظية، وتحولات الطاقة الميكانيكية</p>
+                </div>
+            </div>
+
+            <div class="hint-pill">
+                <span class="hint-dot"></span>
+                <span>اسحب الكتلة رأسياً بالفأرة أو اللمس لتحديد موضع البداية</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="main-content">
+
+        <!-- شريط التحكم العلوي بالتشغيل والمتجهات -->
+        <section class="sim-toolbar">
+            <!-- أزرار التحكم الزمني -->
+            <div class="btn-group">
+                <button id="btn-play-pause" class="btn btn-primary" type="button">
+                    <svg id="icon-pause" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+                    <svg id="icon-play" class="hidden" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"/></svg>
+                    <span id="text-play-pause">إيقاف مؤقت</span>
+                </button>
+
+                <button id="btn-step" type="button" title="تقديم خطوة زمنية صغيرة (0.02 ثانية)" class="btn btn-step">
+                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7"/></svg>
+                    <span>خطوة للأمام</span>
+                </button>
+
+                <button id="btn-slow" type="button" class="btn btn-slow" data-active="false">
+                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span>حركة بطيئة (0.25x)</span>
+                </button>
+
+                <button id="btn-reset" type="button" class="btn btn-reset">
+                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    <span>إعادة ضبط</span>
+                </button>
+            </div>
+
+            <!-- مربعات اختيار المتجهات اللحظية -->
+            <div class="checkbox-bar">
+                <span class="checkbox-bar-label">إظهار المتجهات:</span>
+
+                <label class="chk-item chk-cyan">
+                    <input type="checkbox" id="chk-vec-fs" checked>
+                    <span>قوة الزنبرك (<span class="math-ltr">F<sub>s</sub></span>)</span>
+                </label>
+
+                <label class="chk-item chk-amber">
+                    <input type="checkbox" id="chk-vec-fg" checked>
+                    <span>الوزن (<span class="math-ltr">F<sub>g</sub></span>)</span>
+                </label>
+
+                <label class="chk-item chk-rose">
+                    <input type="checkbox" id="chk-vec-fnet" checked>
+                    <span>المحصلة (<span class="math-ltr">F<sub>net</sub></span>)</span>
+                </label>
+
+                <label class="chk-item chk-emerald">
+                    <input type="checkbox" id="chk-vec-v" checked>
+                    <span>السرعة (<span class="math-ltr">v</span>)</span>
+                </label>
+            </div>
+        </section>
+
+        <!-- الصف الرئيسي الأول: منطقة المحاكاة الرأسية (يمين) + لوحة التحكم والقراءات (يسار) -->
+        <div class="grid-12">
+
+            <!-- منطقة المحاكاة الحركية الرأسية -->
+            <section class="glass-panel sim-section col-span-5">
+                <div class="panel-header-bar">
+                    <h2 class="panel-title">
+                        <span class="title-accent accent-indigo"></span>
+                        منطقة المحاكاة الرأسية والمسطرة
+                    </h2>
+                    <div class="time-badge">
+                        الزمن: <span id="readout-t" class="math-ltr">0.00 s</span>
+                    </div>
+                </div>
+
+                <div class="sim-canvas-wrap">
+                    <canvas id="simCanvas" class="canvas-grab"></canvas>
+
+                    <div id="drag-badge" class="drag-badge hidden">
+                        وضع السحب اليدوي — أفلت للبدء
+                    </div>
+
+                    <div id="limit-badge" class="limit-badge hidden">
+                        ملاحظة: تم تقييد الإزاحة لمنع تجاوز الحدود الفيزيائية للزنبرك
+                    </div>
+                </div>
+            </section>
+
+            <!-- لوحة التحكم والقياسات اللحظية -->
+            <div class="col-span-7 right-stack">
+
+                <!-- لوحة التحكم بمتغيرات النظام والجاذبية -->
+                <section class="glass-panel panel-pad">
+                    <div class="panel-header">
+                        <h2 class="panel-title">
+                            <span class="title-accent accent-blue"></span>
+                            لوحة التحكم بخصائص النظام والجاذبية
+                        </h2>
+                        <span class="panel-note">تعديل فوري</span>
+                    </div>
+
+                    <div class="sliders-grid">
+                        <!-- ثابت الزنبرك k -->
+                        <div class="slider-card">
+                            <div class="slider-top">
+                                <label for="slider-k" class="slider-label">
+                                    ثابت الزنبرك (<span class="math-ltr">k</span>)
+                                </label>
+                                <span class="val-badge badge-blue math-ltr" id="val-k">40 N/m</span>
+                            </div>
+                            <input type="range" id="slider-k" min="15" max="150" step="1" value="40">
+                            <div class="slider-bounds math-ltr">
+                                <span>15 N/m</span>
+                                <span>150 N/m</span>
+                            </div>
+                        </div>
+
+                        <!-- الكتلة m -->
+                        <div class="slider-card">
+                            <div class="slider-top">
+                                <label for="slider-m" class="slider-label">
+                                    كتلة الجسم (<span class="math-ltr">m</span>)
+                                </label>
+                                <span class="val-badge badge-indigo math-ltr" id="val-m">2.0 kg</span>
+                            </div>
+                            <input type="range" id="slider-m" min="0.5" max="6.0" step="0.1" value="2.0" class="thumb-indigo">
+                            <div class="slider-bounds math-ltr">
+                                <span>0.5 kg</span>
+                                <span>6.0 kg</span>
+                            </div>
+                        </div>
+
+                        <!-- سعة الاهتزازة A -->
+                        <div class="slider-card">
+                            <div class="slider-top">
+                                <label for="slider-A" class="slider-label">
+                                    سعة الاهتزازة (<span class="math-ltr">A</span>)
+                                </label>
+                                <span class="val-badge badge-emerald math-ltr" id="val-A">0.40 m</span>
+                            </div>
+                            <input type="range" id="slider-A" min="0.10" max="0.90" step="0.02" value="0.40" class="thumb-emerald">
+                            <div class="slider-bounds math-ltr">
+                                <span>0.10 m</span>
+                                <span>0.90 m</span>
+                            </div>
+                        </div>
+
+                        <!-- معامل التخميد b -->
+                        <div class="slider-card">
+                            <div class="slider-top">
+                                <label for="slider-b" class="slider-label">
+                                    معامل التخميد (<span class="math-ltr">b</span>)
+                                </label>
+                                <span class="val-badge badge-rose math-ltr" id="val-b">0.00 N·s/m</span>
+                            </div>
+                            <input type="range" id="slider-b" min="0" max="2.5" step="0.05" value="0" class="thumb-rose">
+                            <div class="slider-bounds">
+                                <span>0 (بدون احتكاك)</span>
+                                <span>2.5 (مخمّد)</span>
+                            </div>
+                        </div>
+
+                        <!-- تسارع الجاذبية g + أزرار الكواكب -->
+                        <div class="slider-card-amber span-2">
+                            <div class="slider-top">
+                                <label for="slider-g" class="slider-label-amber">
+                                    تسارع الجاذبية (<span class="math-ltr">g</span>)
+                                </label>
+
+                                <div class="planet-group">
+                                    <button type="button" class="planet-btn planet-active" data-g="9.8">
+                                        🌍 الأرض (9.8)
+                                    </button>
+                                    <button type="button" class="planet-btn" data-g="1.62">
+                                        🌕 القمر (1.62)
+                                    </button>
+                                    <button type="button" class="planet-btn" data-g="3.71">
+                                        🔴 المريخ (3.71)
+                                    </button>
+                                    <span class="val-badge badge-amber math-ltr" id="val-g">9.80 m/s²</span>
+                                </div>
+                            </div>
+                            <input type="range" id="slider-g" min="0" max="20" step="0.02" value="9.8" class="thumb-amber">
+                            <p class="gravity-note">
+                                لاحظ: تغيير الجاذبية يُزيح <strong>موضع الاتزان السكوني (<span class="math-ltr">Δy<sub>0</sub></span>)</strong> دون أن يؤثر على الزمن الدوري (<span class="math-ltr">T</span>)!
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- لوحة القراءات الرقمية اللحظية والثوابت والقوانين -->
+                <section class="glass-panel panel-pad" style="flex: 1;">
+                    <div class="panel-header">
+                        <h2 class="panel-title">
+                            <span class="title-accent accent-emerald"></span>
+                            القياسات اللحظية وثوابت الحركة الرأسية
+                        </h2>
+                    </div>
+
+                    <!-- 4 بطاقات للقيم اللحظية -->
+                    <div class="readouts-grid">
+                        <div class="readout-card rc-blue">
+                            <div class="r-label">الإزاحة عن الاتزان (<span class="math-ltr">y</span>)</div>
+                            <div id="readout-y" class="r-val math-ltr">+0.40 m</div>
+                        </div>
+
+                        <div class="readout-card rc-emerald">
+                            <div class="r-label">السرعة اللحظية (<span class="math-ltr">v</span>)</div>
+                            <div id="readout-v" class="r-val math-ltr">0.00 m/s</div>
+                        </div>
+
+                        <div class="readout-card rc-purple">
+                            <div class="r-label">العجلة اللحظية (<span class="math-ltr">a</span>)</div>
+                            <div id="readout-a" class="r-val math-ltr">-8.00 m/s²</div>
+                        </div>
+
+                        <div class="readout-card rc-rose">
+                            <div class="r-label">القوة المحصلة (<span class="math-ltr">F<sub>net</sub></span>)</div>
+                            <div id="readout-fnet" class="r-val math-ltr">-16.0 N</div>
+                        </div>
+                    </div>
+
+                    <!-- ثوابت النظام الرأسي -->
+                    <div class="constants-box">
+                        <div class="constants-grid">
+                            <div class="const-item">
+                                <div class="c-label">الاستطالة السكونية (<span class="math-ltr">Δy<sub>0</sub></span>)</div>
+                                <div id="const-dy0" class="c-val v-amber math-ltr">0.49 m</div>
+                            </div>
+                            <div class="const-item">
+                                <div class="c-label">الزمن الدوري (<span class="math-ltr">T</span>)</div>
+                                <div id="const-T" class="c-val math-ltr">1.40 s</div>
+                            </div>
+                            <div class="const-item">
+                                <div class="c-label">التردد (<span class="math-ltr">f</span>)</div>
+                                <div id="const-f" class="c-val math-ltr">0.71 Hz</div>
+                            </div>
+                            <div class="const-item">
+                                <div class="c-label">التردد الزاوي (<span class="math-ltr">ω</span>)</div>
+                                <div id="const-w" class="c-val math-ltr">4.47 rad/s</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- شريط القوانين الفيزيائية -->
+                    <div class="formulas-box">
+                        <div class="formulas-grid">
+                            <div class="formula-pill">
+                                <span class="f-name">الاتزان السكوني:</span>
+                                <span class="math-ltr f-amber">Δy₀ = mg / k</span>
+                            </div>
+                            <div class="formula-pill">
+                                <span class="f-name">قوة الإرجاع:</span>
+                                <span class="math-ltr f-rose">F_net = -k·y</span>
+                            </div>
+                            <div class="formula-pill">
+                                <span class="f-name">الزمن الدوري:</span>
+                                <span class="math-ltr f-blue">T = 2π√(m/k)</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- الصف الثاني: مخطط الطاقة الرباعي (يمين) + المنحنيات الجيبية مع الزمن (يسار) -->
+        <div class="grid-12">
+
+            <!-- مخطط أعمدة الطاقة اللحظي -->
+            <section class="glass-panel panel-pad col-span-5">
+                <div class="panel-header">
+                    <h2 class="panel-title">
+                        <span class="title-accent accent-amber"></span>
+                        تحولات الطاقة الميكانيكية
+                    </h2>
+                    <span class="energy-badge math-ltr" id="energy-total-badge">E = 0.00 J</span>
+                </div>
+                <p class="chart-desc">
+                    تُقاس طاقة الوضع التثاقلية (<span class="math-ltr">PE<sub>g</sub></span>) نسبةً لأدنى نقطة تصل إليها الكتلة (<span class="math-ltr">y = -A</span>) لتبقى موجبة دائماً.
+                </p>
+                <div class="chart-canvas-wrap">
+                    <canvas id="energyCanvas"></canvas>
+                </div>
+            </section>
+
+            <!-- الرسم البياني للمنحنيات الجيبية مع الزمن -->
+            <section class="glass-panel panel-pad col-span-7">
+                <div class="panel-header">
+                    <h2 class="panel-title">
+                        <span class="title-accent accent-purple"></span>
+                        المنحنيات الجيبية مع الزمن <span class="math-ltr" style="font-size:0.85rem;font-weight:500;color:#94a3b8;">(t)</span>
+                    </h2>
+
+                    <div class="checkbox-bar">
+                        <label class="chk-item chk-blue">
+                            <input type="checkbox" id="chk-graph-y" checked>
+                            <span>الإزاحة <span class="math-ltr">y(t)</span></span>
+                        </label>
+                        <label class="chk-item chk-emerald">
+                            <input type="checkbox" id="chk-graph-v" checked>
+                            <span>السرعة <span class="math-ltr">v(t)</span></span>
+                        </label>
+                        <label class="chk-item chk-rose">
+                            <input type="checkbox" id="chk-graph-a" checked>
+                            <span>العجلة <span class="math-ltr">a(t)</span></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="chart-canvas-wrap">
+                    <canvas id="graphCanvas"></canvas>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        محاكاة تعليمية تفاعلية لدراسة الحركة التوافقية البسيطة في الملف الزنبركي الرأسي — الاتجاه الموجب للإزاحة (<span class="math-ltr">+y</span>) نحو الأعلى — تعمل أوفلاين بالكامل
+    </footer>
+
+    <!-- المنطق الفيزيائي والبرمجي الكامل -->
+    <script>
+        (function() {
+            const FONT_SANS = '"Cairo", "Tajawal", "Segoe UI", "Tahoma", sans-serif';
+            const FONT_MONO = '"JetBrains Mono", "Cascadia Code", "Consolas", monospace';
+
+            // دالة مساعدة لرسم مستطيل بحواف دائرية متوافقة مع جميع المتصفحات وتطبيقات الويب
+            function drawRoundedRect(ctx, x, y, w, h, r) {
+                if (typeof ctx.roundRect === 'function') {
+                    ctx.beginPath();
+                    ctx.roundRect(x, y, w, h, r);
+                    return;
+                }
+                const radii = Array.isArray(r) ? r : [r, r, r, r];
+                const [tl, tr, br, bl] = radii.map(v => Math.max(0, Math.min(v, w / 2, h / 2)));
+                ctx.beginPath();
+                ctx.moveTo(x + tl, y);
+                ctx.lineTo(x + w - tr, y);
+                ctx.quadraticCurveTo(x + w, y, x + w, y + tr);
+                ctx.lineTo(x + w, y + h - br);
+                ctx.quadraticCurveTo(x + w, y + h, x + w - br, y + h);
+                ctx.lineTo(x + bl, y + h);
+                ctx.quadraticCurveTo(x, y + h, x, y + h - bl);
+                ctx.lineTo(x, y + tl);
+                ctx.quadraticCurveTo(x, y, x + tl, y);
+                ctx.closePath();
+            }
+
+            // ==========================================
+            // 1. حالة النظام الفيزيائي (Physics State)
+            // y = 0 عند موضع الاتزان السكوني
+            // +y نحو الأعلى ، -y نحو الأسفل
+            // ==========================================
+            const state = {
+                k: 40.0,
+                m: 2.0,
+                A: 0.40,
+                g: 9.80,
+                b: 0.0,
+                L0: 0.45,
+
+                y: 0.40,
+                v: 0.0,
+                a: -8.0,
+                t: 0.0,
+
+                isPlaying: true,
+                isSlowMo: false,
+                isDragging: false,
+
+                showVecFs: true,
+                showVecFg: true,
+                showVecFnet: true,
+                showVecV: true,
+
+                showGraphY: true,
+                showGraphV: true,
+                showGraphA: true,
+
+                history: [],
+                maxHistoryTime: 8.0
+            };
+
+            function getStaticExtension() {
+                return (state.m * state.g) / state.k;
+            }
+
+            function getAcceleration(y, v) {
+                return (-state.k * y - state.b * v) / state.m;
+            }
+
+            // ==========================================
+            // 2. مراجع عناصر الواجهة (DOM Elements)
+            // ==========================================
+            const simCanvas = document.getElementById('simCanvas');
+            const simCtx = simCanvas.getContext('2d');
+
+            const energyCanvas = document.getElementById('energyCanvas');
+            const energyCtx = energyCanvas.getContext('2d');
+
+            const graphCanvas = document.getElementById('graphCanvas');
+            const graphCtx = graphCanvas.getContext('2d');
+
+            const sliderK = document.getElementById('slider-k');
+            const sliderM = document.getElementById('slider-m');
+            const sliderA = document.getElementById('slider-A');
+            const sliderB = document.getElementById('slider-b');
+            const sliderG = document.getElementById('slider-g');
+
+            const valK = document.getElementById('val-k');
+            const valM = document.getElementById('val-m');
+            const valA = document.getElementById('val-A');
+            const valB = document.getElementById('val-b');
+            const valG = document.getElementById('val-g');
+
+            const planetBtns = document.querySelectorAll('.planet-btn');
+
+            const btnPlayPause = document.getElementById('btn-play-pause');
+            const iconPause = document.getElementById('icon-pause');
+            const iconPlay = document.getElementById('icon-play');
+            const textPlayPause = document.getElementById('text-play-pause');
+            const btnStep = document.getElementById('btn-step');
+            const btnSlow = document.getElementById('btn-slow');
+            const btnReset = document.getElementById('btn-reset');
+            const dragBadge = document.getElementById('drag-badge');
+            const limitBadge = document.getElementById('limit-badge');
+
+            const chkVecFs = document.getElementById('chk-vec-fs');
+            const chkVecFg = document.getElementById('chk-vec-fg');
+            const chkVecFnet = document.getElementById('chk-vec-fnet');
+            const chkVecV = document.getElementById('chk-vec-v');
+
+            const chkGraphY = document.getElementById('chk-graph-y');
+            const chkGraphV = document.getElementById('chk-graph-v');
+            const chkGraphA = document.getElementById('chk-graph-a');
+
+            const readoutT = document.getElementById('readout-t');
+            const readoutY = document.getElementById('readout-y');
+            const readoutV = document.getElementById('readout-v');
+            const readoutA = document.getElementById('readout-a');
+            const readoutFnet = document.getElementById('readout-fnet');
+
+            const constDy0 = document.getElementById('const-dy0');
+            const constT = document.getElementById('const-T');
+            const constF = document.getElementById('const-f');
+            const constW = document.getElementById('const-w');
+            const energyTotalBadge = document.getElementById('energy-total-badge');
+
+            // ==========================================
+            // 3. إدارة أبعاد الكانفاس (High-DPI Responsive)
+            // ==========================================
+            let simWidth = 0, simHeight = 0;
+            let energyWidth = 0, energyHeight = 0;
+            let graphWidth = 0, graphHeight = 0;
+
+            function resizeCanvases() {
+                const dpr = window.devicePixelRatio || 1;
+
+                const sRect = simCanvas.parentElement.getBoundingClientRect();
+                if (sRect.width > 0 && sRect.height > 0) {
+                    simWidth = sRect.width;
+                    simHeight = sRect.height;
+                    simCanvas.width = simWidth * dpr;
+                    simCanvas.height = simHeight * dpr;
+                    simCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                }
+
+                const eRect = energyCanvas.parentElement.getBoundingClientRect();
+                if (eRect.width > 0 && eRect.height > 0) {
+                    energyWidth = eRect.width;
+                    energyHeight = eRect.height;
+                    energyCanvas.width = energyWidth * dpr;
+                    energyCanvas.height = energyHeight * dpr;
+                    energyCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                }
+
+                const gRect = graphCanvas.parentElement.getBoundingClientRect();
+                if (gRect.width > 0 && gRect.height > 0) {
+                    graphWidth = gRect.width;
+                    graphHeight = gRect.height;
+                    graphCanvas.width = graphWidth * dpr;
+                    graphCanvas.height = graphHeight * dpr;
+                    graphCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                }
+            }
+
+            window.addEventListener('resize', resizeCanvases);
+
+            // ==========================================
+            // 4. التكامل الفيزيائي (RK4)
+            // ==========================================
+            function stepPhysics(dt) {
+                const k1_v = getAcceleration(state.y, state.v);
+                const k1_y = state.v;
+
+                const k2_v = getAcceleration(state.y + 0.5 * dt * k1_y, state.v + 0.5 * dt * k1_v);
+                const k2_y = state.v + 0.5 * dt * k1_v;
+
+                const k3_v = getAcceleration(state.y + 0.5 * dt * k2_y, state.v + 0.5 * dt * k2_v);
+                const k3_y = state.v + 0.5 * dt * k2_v;
+
+                const k4_v = getAcceleration(state.y + dt * k3_y, state.v + dt * k3_v);
+                const k4_y = state.v + dt * k3_v;
+
+                state.y += (dt / 6.0) * (k1_y + 2 * k2_y + 2 * k3_y + k4_y);
+                state.v += (dt / 6.0) * (k1_v + 2 * k2_v + 2 * k3_v + k4_v);
+                state.a = getAcceleration(state.y, state.v);
+                state.t += dt;
+
+                recordHistory();
+            }
+
+            function recordHistory() {
+                state.history.push({
+                    t: state.t,
+                    y: state.y,
+                    v: state.v,
+                    a: state.a
+                });
+
+                const cutoff = state.t - state.maxHistoryTime;
+                while (state.history.length > 0 && state.history[0].t < cutoff) {
+                    state.history.shift();
+                }
+            }
+
+            function resetSimulation() {
+                state.t = 0;
+                state.y = state.A;
+                state.v = 0;
+                state.a = getAcceleration(state.y, 0);
+                state.history = [];
+                recordHistory();
+                updateConstantsUI();
+                updateReadoutsUI();
+            }
+
+            // ==========================================
+            // 5. حسابات الطاقة وتحديث الواجهة (UI Updates)
+            // ==========================================
+            function computeEnergies() {
+                const dy0 = getStaticExtension();
+                const totalStretch = dy0 - state.y;
+
+                const ke = 0.5 * state.m * state.v * state.v;
+                const peElastic = 0.5 * state.k * totalStretch * totalStretch;
+                const hRef = Math.max(0, state.y + state.A);
+                const peGravity = state.m * state.g * hRef;
+                const totalE = ke + peElastic + peGravity;
+
+                return { ke, peElastic, peGravity, totalE };
+            }
+
+            function formatSigned(num, decimals = 2) {
+                const fixed = num.toFixed(decimals);
+                if (Math.abs(num) < Math.pow(10, -decimals) / 2) return (0).toFixed(decimals);
+                return num > 0 ? `+${fixed}` : fixed;
+            }
+
+            function updateConstantsUI() {
+                const dy0 = getStaticExtension();
+                const omega = Math.sqrt(state.k / state.m);
+                const period = (2 * Math.PI) / omega;
+                const freq = 1 / period;
+
+                constDy0.textContent = `${dy0.toFixed(2)} m`;
+                constT.textContent = `${period.toFixed(2)} s`;
+                constF.textContent = `${freq.toFixed(2)} Hz`;
+                constW.textContent = `${omega.toFixed(2)} rad/s`;
+            }
+
+            function updateReadoutsUI() {
+                const fNet = -state.k * state.y;
+                readoutT.textContent = `${state.t.toFixed(2)} s`;
+                readoutY.textContent = `${formatSigned(state.y, 2)} m`;
+                readoutV.textContent = `${formatSigned(state.v, 2)} m/s`;
+                readoutA.textContent = `${formatSigned(state.a, 2)} m/s²`;
+                readoutFnet.textContent = `${formatSigned(fNet, 1)} N`;
+
+                const { totalE } = computeEnergies();
+                energyTotalBadge.textContent = `E = ${totalE.toFixed(2)} J`;
+            }
+
+            // ==========================================
+            // 6. الهندسة الرأسية والتفاعل بالسحب (Drag)
+            // ==========================================
+            function getVerticalGeometry() {
+                const ceilingY = 34;
+                const usableHeight = Math.max(180, simHeight - ceilingY - 56);
+                const dy0 = getStaticExtension();
+                const maxTotalMeters = Math.max(2.6, state.L0 + dy0 + state.A + 0.3);
+                const pixelsPerMeter = usableHeight / maxTotalMeters;
+
+                const yL0 = ceilingY + state.L0 * pixelsPerMeter;
+                const yEq = yL0 + dy0 * pixelsPerMeter;
+                const springEndY = yEq - state.y * pixelsPerMeter;
+
+                const springX = simWidth * 0.46;
+                const rulerX = Math.max(46, simWidth * 0.14);
+                const blockW = Math.min(76, Math.max(54, 48 + state.m * 3.5));
+                const blockH = Math.min(56, Math.max(40, 36 + state.m * 2.5));
+
+                return {
+                    ceilingY,
+                    pixelsPerMeter,
+                    dy0,
+                    yL0,
+                    yEq,
+                    springEndY,
+                    springX,
+                    rulerX,
+                    blockW,
+                    blockH
+                };
+            }
+
+            function getPointerPos(e) {
+                const rect = simCanvas.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                return {
+                    x: clientX - rect.left,
+                    y: clientY - rect.top
+                };
+            }
+
+            function handleDragStart(e) {
+                const pos = getPointerPos(e);
+                const geom = getVerticalGeometry();
+                const blockCenterY = geom.springEndY + geom.blockH / 2;
+
+                const hitMargin = 22;
+                if (
+                    Math.abs(pos.x - geom.springX) <= geom.blockW / 2 + hitMargin &&
+                    Math.abs(pos.y - blockCenterY) <= geom.blockH / 2 + hitMargin
+                ) {
+                    state.isDragging = true;
+                    simCanvas.classList.remove('canvas-grab');
+                    simCanvas.classList.add('canvas-grabbing');
+                    dragBadge.classList.remove('hidden');
+                    limitBadge.classList.add('hidden');
+                    if (e.cancelable) e.preventDefault();
+                }
+            }
+
+            function handleDragMove(e) {
+                if (!state.isDragging) return;
+                if (e.cancelable) e.preventDefault();
+
+                const pos = getPointerPos(e);
+                const geom = getVerticalGeometry();
+                const targetSpringEndY = pos.y - geom.blockH / 2;
+
+                const rawY = (geom.yEq - targetSpringEndY) / geom.pixelsPerMeter;
+                const maxUpwardY = geom.dy0 + state.L0 - 0.14;
+                const maxAllowedUp = Math.min(0.95, maxUpwardY);
+                const maxDownwardY = -0.95;
+
+                const clampedY = Math.max(maxDownwardY, Math.min(maxAllowedUp, rawY));
+                const hitLimit = Math.abs(rawY - clampedY) > 0.005;
+                limitBadge.classList.toggle('hidden', !hitLimit);
+
+                state.y = clampedY;
+                state.v = 0;
+                state.a = getAcceleration(state.y, 0);
+
+                const newA = Math.max(0.05, Math.min(0.90, Math.abs(clampedY)));
+                state.A = parseFloat(newA.toFixed(2));
+                sliderA.value = state.A;
+                valA.textContent = `${state.A.toFixed(2)} m`;
+
+                updateConstantsUI();
+                updateReadoutsUI();
+            }
+
+            function handleDragEnd() {
+                if (!state.isDragging) return;
+                state.isDragging = false;
+                simCanvas.classList.remove('canvas-grabbing');
+                simCanvas.classList.add('canvas-grab');
+                dragBadge.classList.add('hidden');
+                limitBadge.classList.add('hidden');
+
+                state.t = 0;
+                state.history = [];
+                recordHistory();
+            }
+
+            simCanvas.addEventListener('mousedown', handleDragStart);
+            window.addEventListener('mousemove', handleDragMove);
+            window.addEventListener('mouseup', handleDragEnd);
+
+            simCanvas.addEventListener('touchstart', handleDragStart, { passive: false });
+            window.addEventListener('touchmove', handleDragMove, { passive: false });
+            window.addEventListener('touchend', handleDragEnd);
+
+            // ==========================================
+            // 7. رسم منطقة المحاكاة الرأسية (Dark Mode Canvas)
+            // ==========================================
+            function drawVerticalArrow(ctx, x, fromY, toY, color, label, side = 'right') {
+                const dy = toY - fromY;
+                const len = Math.abs(dy);
+                if (len < 5) return;
+
+                const dir = dy > 0 ? 1 : -1;
+                const headLen = Math.min(11, len * 0.38);
+
+                ctx.save();
+                ctx.strokeStyle = color;
+                ctx.fillStyle = color;
+                ctx.lineWidth = 3;
+                ctx.lineCap = 'round';
+                ctx.shadowColor = color;
+                ctx.shadowBlur = 6;
+
+                ctx.beginPath();
+                ctx.moveTo(x, fromY);
+                ctx.lineTo(x, toY);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(x, toY);
+                ctx.lineTo(x - 5.5, toY - dir * headLen);
+                ctx.lineTo(x + 5.5, toY - dir * headLen);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.shadowBlur = 0;
+
+                if (label) {
+                    ctx.font = `bold 11px ${FONT_MONO}`;
+                    const midY = (fromY + toY) / 2;
+                    const textW = ctx.measureText(label).width;
+                    const boxW = textW + 10;
+                    const boxH = 18;
+                    let boxX = side === 'right' ? x + 8 : x - 8 - boxW;
+                    boxX = Math.max(4, Math.min(simWidth - boxW - 4, boxX));
+
+                    ctx.fillStyle = 'rgba(6, 10, 18, 0.92)';
+                    drawRoundedRect(ctx, boxX, midY - boxH / 2, boxW, boxH, 5);
+                    ctx.fill();
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+
+                    ctx.fillStyle = color;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(label, boxX + boxW / 2, midY + 0.5);
+                }
+                ctx.restore();
+            }
+
+            function drawVerticalSpring(ctx, x, topY, bottomY, coils = 15, radius = 17) {
+                const totalLen = Math.max(24, bottomY - topY);
+                const hookLen = 14;
+                const coilLen = Math.max(8, totalLen - 2 * hookLen);
+                const step = coilLen / coils;
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(x, topY);
+                ctx.lineTo(x, topY + hookLen);
+
+                for (let i = 0; i < coils; i++) {
+                    const y1 = topY + hookLen + i * step + step * 0.25;
+                    const x1 = x - radius;
+                    const y2 = topY + hookLen + i * step + step * 0.75;
+                    const x2 = x + radius;
+                    ctx.lineTo(x1, y1);
+                    ctx.lineTo(x2, y2);
+                }
+
+                ctx.lineTo(x, bottomY - hookLen);
+                ctx.lineTo(x, bottomY);
+
+                const grad = ctx.createLinearGradient(x - radius, 0, x + radius, 0);
+                grad.addColorStop(0, '#475569');
+                grad.addColorStop(0.35, '#94a3b8');
+                grad.addColorStop(0.5, '#f1f5f9');
+                grad.addColorStop(0.7, '#64748b');
+                grad.addColorStop(1, '#334155');
+
+                ctx.strokeStyle = grad;
+                ctx.lineWidth = 2.6 + (state.k / 150) * 2.4;
+                ctx.lineJoin = 'round';
+                ctx.lineCap = 'round';
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            function drawRefTag(ctx, rightX, y, text, color, isMono = false) {
+                ctx.save();
+                ctx.font = isMono ? `bold 10.5px ${FONT_MONO}` : `bold 10.5px ${FONT_SANS}`;
+                const padX = 6;
+                const w = ctx.measureText(text).width + padX * 2;
+                const h = 17;
+                const x = Math.max(4, rightX - w);
+
+                ctx.fillStyle = 'rgba(6, 10, 18, 0.86)';
+                drawRoundedRect(ctx, x, y - h / 2, w, h, 4);
+                ctx.fill();
+
+                ctx.fillStyle = color;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(text, x + w / 2, y + 0.5);
+                ctx.restore();
+            }
+
+            function renderSimulation() {
+                if (simWidth <= 0 || simHeight <= 0) return;
+                simCtx.clearRect(0, 0, simWidth, simHeight);
+                const geom = getVerticalGeometry();
+                const {
+                    ceilingY,
+                    pixelsPerMeter,
+                    yL0,
+                    yEq,
+                    springEndY,
+                    springX,
+                    rulerX,
+                    blockW,
+                    blockH
+                } = geom;
+
+                // شبكة خلفية خافتة لمظهر المختبر الداكن
+                simCtx.save();
+                simCtx.strokeStyle = 'rgba(30, 41, 59, 0.32)';
+                simCtx.lineWidth = 1;
+                for (let gy = ceilingY + 32; gy < simHeight - 18; gy += 38) {
+                    simCtx.beginPath();
+                    simCtx.moveTo(rulerX + 4, gy);
+                    simCtx.lineTo(simWidth - 12, gy);
+                    simCtx.stroke();
+                }
+                simCtx.restore();
+
+                // 1. المسطرة الرأسية المدرجة على اليسار
+                simCtx.save();
+                const rulerTop = ceilingY;
+                const rulerBottom = simHeight - 24;
+
+                simCtx.fillStyle = '#0f172a';
+                simCtx.strokeStyle = '#334155';
+                simCtx.lineWidth = 1.5;
+                drawRoundedRect(simCtx, rulerX - 36, rulerTop, 36, rulerBottom - rulerTop, 6);
+                simCtx.fill();
+                simCtx.stroke();
+
+                simCtx.strokeStyle = '#64748b';
+                simCtx.fillStyle = '#94a3b8';
+                simCtx.font = `600 10px ${FONT_MONO}`;
+                simCtx.textAlign = 'right';
+                simCtx.textBaseline = 'middle';
+
+                const tickStep = pixelsPerMeter < 110 ? 2 : 1;
+                for (let dm = -40; dm <= 40; dm += tickStep) {
+                    const meters = dm / 10;
+                    const tickY = yEq - meters * pixelsPerMeter;
+                    if (tickY < rulerTop + 8 || tickY > rulerBottom - 8) continue;
+
+                    const isMajor = (dm % (tickStep * 2) === 0);
+                    const tickW = isMajor ? 10 : 5;
+
+                    simCtx.beginPath();
+                    simCtx.moveTo(rulerX, tickY);
+                    simCtx.lineTo(rulerX - tickW, tickY);
+                    simCtx.stroke();
+
+                    if (isMajor) {
+                        const txt = meters === 0 ? '0' : (meters > 0 ? `+${meters.toFixed(1)}` : meters.toFixed(1));
+                        simCtx.fillText(txt, rulerX - 12, tickY);
+                    }
+                }
+                simCtx.restore();
+
+                // 2. الخطوط المرجعية المتقطعة
+                const lineStartX = rulerX + 4;
+                const lineEndX = simWidth - 12;
+
+                simCtx.save();
+                simCtx.setLineDash([6, 4]);
+                simCtx.lineWidth = 1.5;
+
+                // أ) L0
+                simCtx.strokeStyle = '#64748b';
+                simCtx.beginPath();
+                simCtx.moveTo(lineStartX, yL0);
+                simCtx.lineTo(lineEndX, yL0);
+                simCtx.stroke();
+
+                // ب) موضع الاتزان السكوني y = 0
+                simCtx.strokeStyle = '#34d399';
+                simCtx.lineWidth = 2;
+                simCtx.beginPath();
+                simCtx.moveTo(lineStartX, yEq);
+                simCtx.lineTo(lineEndX, yEq);
+                simCtx.stroke();
+
+                // ج) +A
+                const yAmpTop = yEq - state.A * pixelsPerMeter;
+                simCtx.strokeStyle = 'rgba(56, 189, 248, 0.78)';
+                simCtx.lineWidth = 1.4;
+                simCtx.beginPath();
+                simCtx.moveTo(lineStartX, yAmpTop);
+                simCtx.lineTo(lineEndX, yAmpTop);
+                simCtx.stroke();
+
+                // د) -A
+                const yAmpBot = yEq + state.A * pixelsPerMeter;
+                simCtx.beginPath();
+                simCtx.moveTo(lineStartX, yAmpBot);
+                simCtx.lineTo(lineEndX, yAmpBot);
+                simCtx.stroke();
+                simCtx.restore();
+
+                // تسميات الخطوط المرجعية مع خلفية داكنة واضحة
+                drawRefTag(simCtx, lineEndX, yL0 - 11, 'الطول الأصلي (L₀)', '#cbd5e1', false);
+                drawRefTag(simCtx, lineEndX, yEq - 11, `موضع الاتزان (y=0 | Δy₀=${geom.dy0.toFixed(2)}m)`, '#6ee7b7', false);
+                drawRefTag(simCtx, lineEndX, yAmpTop - 11, `+A (+${state.A.toFixed(2)}m)`, '#38bdf8', true);
+                drawRefTag(simCtx, lineEndX, yAmpBot + 12, `-A (-${state.A.toFixed(2)}m)`, '#38bdf8', true);
+
+                // 3. الحامل العلوي الثابت (Ceiling Support)
+                simCtx.save();
+                const supportW = 152;
+                const supportLeft = springX - supportW / 2;
+                simCtx.fillStyle = '#1e293b';
+                simCtx.fillRect(supportLeft, ceilingY - 16, supportW, 16);
+                simCtx.strokeStyle = '#475569';
+                simCtx.lineWidth = 1.5;
+                simCtx.strokeRect(supportLeft, ceilingY - 16, supportW, 16);
+
+                simCtx.strokeStyle = '#64748b';
+                simCtx.lineWidth = 1.5;
+                for (let hx = supportLeft + 10; hx < supportLeft + supportW; hx += 12) {
+                    simCtx.beginPath();
+                    simCtx.moveTo(hx, ceilingY - 16);
+                    simCtx.lineTo(hx - 8, ceilingY - 4);
+                    simCtx.stroke();
+                }
+
+                simCtx.strokeStyle = '#94a3b8';
+                simCtx.lineWidth = 2;
+                simCtx.beginPath();
+                simCtx.moveTo(supportLeft, ceilingY);
+                simCtx.lineTo(supportLeft + supportW, ceilingY);
+                simCtx.stroke();
+                simCtx.restore();
+
+                // 4. الملف الزنبركي الرأسي
+                const clampedSpringEndY = Math.max(ceilingY + 24, springEndY);
+                drawVerticalSpring(simCtx, springX, ceilingY, clampedSpringEndY, 15, 17);
+
+                // 5. الكتلة المعدنية المعلقة
+                const blockLeft = springX - blockW / 2;
+                const blockTop = clampedSpringEndY;
+                const blockCenterY = blockTop + blockH / 2;
+
+                simCtx.save();
+                simCtx.strokeStyle = '#94a3b8';
+                simCtx.lineWidth = 3;
+                simCtx.beginPath();
+                simCtx.arc(springX, blockTop, 5, Math.PI, 0);
+                simCtx.stroke();
+
+                simCtx.fillStyle = state.isDragging ? 'rgba(251, 191, 36, 0.2)' : 'rgba(56, 189, 248, 0.2)';
+                drawRoundedRect(simCtx, blockLeft + 2, blockTop + 3, blockW, blockH, 10);
+                simCtx.fill();
+
+                const bGrad = simCtx.createLinearGradient(blockLeft, blockTop, blockLeft + blockW, blockTop + blockH);
+                if (state.isDragging) {
+                    bGrad.addColorStop(0, '#fbbf24');
+                    bGrad.addColorStop(1, '#d97706');
+                } else {
+                    bGrad.addColorStop(0, '#22d3ee');
+                    bGrad.addColorStop(1, '#1d4ed8');
+                }
+                simCtx.fillStyle = bGrad;
+                simCtx.shadowColor = state.isDragging ? 'rgba(251, 191, 36, 0.45)' : 'rgba(34, 211, 238, 0.35)';
+                simCtx.shadowBlur = 16;
+                drawRoundedRect(simCtx, blockLeft, blockTop, blockW, blockH, 9);
+                simCtx.fill();
+
+                simCtx.shadowBlur = 0;
+                simCtx.strokeStyle = state.isDragging ? '#fef08a' : '#bae6fd';
+                simCtx.lineWidth = 2;
+                simCtx.stroke();
+
+                simCtx.fillStyle = state.isDragging ? '#0f172a' : '#ffffff';
+                simCtx.font = `bold 13px ${FONT_MONO}`;
+                simCtx.textAlign = 'center';
+                simCtx.textBaseline = 'middle';
+                simCtx.fillText(`${state.m.toFixed(1)} kg`, springX, blockCenterY);
+                simCtx.restore();
+
+                // 6. المتجهات اللحظية
+                const forceScale = 1.35;
+                const dy0 = getStaticExtension();
+                const totalStretch = Math.max(0, dy0 - state.y);
+                const fsMag = state.k * totalStretch;
+                const fgMag = state.m * state.g;
+                const fNet = -state.k * state.y;
+
+                if (state.showVecFs && fsMag > 0.2) {
+                    const arrowLen = Math.min(125, fsMag * forceScale);
+                    const startX = springX + blockW * 0.28;
+                    drawVerticalArrow(
+                        simCtx,
+                        startX,
+                        blockTop,
+                        blockTop - arrowLen,
+                        '#22d3ee',
+                        `Fs=${fsMag.toFixed(1)}N`,
+                        'right'
+                    );
+                }
+
+                if (state.showVecFg && fgMag > 0.2) {
+                    const arrowLen = Math.min(125, fgMag * forceScale);
+                    const startX = springX + blockW * 0.28;
+                    drawVerticalArrow(
+                        simCtx,
+                        startX,
+                        blockTop + blockH,
+                        blockTop + blockH + arrowLen,
+                        '#fbbf24',
+                        `Fg=${fgMag.toFixed(1)}N`,
+                        'right'
+                    );
+                }
+
+                if (state.showVecFnet && Math.abs(fNet) > 0.2) {
+                    const arrowLen = Math.min(120, Math.abs(fNet) * forceScale * 1.6);
+                    const dir = fNet > 0 ? -1 : 1;
+                    const startX = springX - blockW / 2 - 14;
+                    drawVerticalArrow(
+                        simCtx,
+                        startX,
+                        blockCenterY,
+                        blockCenterY + dir * arrowLen,
+                        '#fb7185',
+                        `Fnet=${formatSigned(fNet, 1)}N`,
+                        'left'
+                    );
+                }
+
+                if (state.showVecV && Math.abs(state.v) > 0.04) {
+                    const vScale = 45;
+                    const arrowLen = Math.min(115, Math.abs(state.v) * vScale);
+                    const dir = state.v > 0 ? -1 : 1;
+                    const startX = springX + blockW / 2 + 16;
+                    drawVerticalArrow(
+                        simCtx,
+                        startX,
+                        blockCenterY,
+                        blockCenterY + dir * arrowLen,
+                        '#34d399',
+                        `v=${formatSigned(state.v, 2)}m/s`,
+                        'right'
+                    );
+                }
+            }
+
+            // ==========================================
+            // 8. رسم مخطط الطاقة الرباعي (Dark Mode Energy Chart)
+            // ==========================================
+            function renderEnergyChart() {
+                if (energyWidth <= 0 || energyHeight <= 0) return;
+                energyCtx.clearRect(0, 0, energyWidth, energyHeight);
+
+                const { ke, peElastic, peGravity, totalE } = computeEnergies();
+                const maxScale = Math.max(0.5, totalE * 1.14);
+
+                const padTop = 28;
+                const padBottom = 46;
+                const padLeft = 48;
+                const padRight = 16;
+                const chartW = Math.max(10, energyWidth - padLeft - padRight);
+                const chartH = Math.max(10, energyHeight - padTop - padBottom);
+
+                energyCtx.save();
+                energyCtx.strokeStyle = 'rgba(51, 65, 85, 0.45)';
+                energyCtx.fillStyle = '#94a3b8';
+                energyCtx.font = `600 10.5px ${FONT_MONO}`;
+                energyCtx.textAlign = 'right';
+                energyCtx.textBaseline = 'middle';
+
+                for (let i = 0; i <= 4; i++) {
+                    const ratio = i / 4;
+                    const y = padTop + chartH - ratio * chartH;
+                    const val = ratio * maxScale;
+
+                    energyCtx.beginPath();
+                    energyCtx.moveTo(padLeft, y);
+                    energyCtx.lineTo(energyWidth - padRight, y);
+                    energyCtx.stroke();
+
+                    energyCtx.fillText(`${val.toFixed(1)}J`, padLeft - 7, y);
+                }
+
+                // خط الطاقة الكلية المرجعي
+                const totalY = padTop + chartH - (totalE / maxScale) * chartH;
+                energyCtx.setLineDash([4, 4]);
+                energyCtx.strokeStyle = 'rgba(167, 139, 250, 0.85)';
+                energyCtx.lineWidth = 1.5;
+                energyCtx.beginPath();
+                energyCtx.moveTo(padLeft, totalY);
+                energyCtx.lineTo(energyWidth - padRight, totalY);
+                energyCtx.stroke();
+                energyCtx.setLineDash([]);
+
+                const bars = [
+                    { label: 'الحركية', sub: 'KE', val: ke, c1: '#34d399', c2: '#059669' },
+                    { label: 'المرونية', sub: 'PE_e', val: peElastic, c1: '#38bdf8', c2: '#1d4ed8' },
+                    { label: 'التثاقلية', sub: 'PE_g', val: peGravity, c1: '#fbbf24', c2: '#d97706' },
+                    { label: 'الكلية', sub: 'E', val: totalE, c1: '#a78bfa', c2: '#6d28d9' }
+                ];
+
+                const slotW = chartW / bars.length;
+                const barW = Math.min(46, slotW * 0.62);
+
+                bars.forEach((b, idx) => {
+                    const cx = padLeft + slotW * (idx + 0.5);
+                    const bx = cx - barW / 2;
+                    const bh = Math.max(0, (b.val / maxScale) * chartH);
+                    const by = padTop + chartH - bh;
+
+                    const grad = energyCtx.createLinearGradient(0, by, 0, padTop + chartH);
+                    grad.addColorStop(0, b.c1);
+                    grad.addColorStop(1, b.c2);
+
+                    energyCtx.fillStyle = grad;
+                    energyCtx.shadowColor = b.c1;
+                    energyCtx.shadowBlur = 8;
+                    drawRoundedRect(energyCtx, bx, by, barW, bh, [6, 6, 0, 0]);
+                    energyCtx.fill();
+                    energyCtx.shadowBlur = 0;
+
+                    energyCtx.fillStyle = '#f1f5f9';
+                    energyCtx.font = `bold 10.5px ${FONT_MONO}`;
+                    energyCtx.textAlign = 'center';
+                    energyCtx.fillText(b.val.toFixed(1), cx, by - 9);
+
+                    energyCtx.fillStyle = '#e2e8f0';
+                    energyCtx.font = `bold 11px ${FONT_SANS}`;
+                    energyCtx.fillText(b.label, cx, padTop + chartH + 15);
+
+                    energyCtx.fillStyle = '#94a3b8';
+                    energyCtx.font = `600 10px ${FONT_MONO}`;
+                    energyCtx.fillText(b.sub, cx, padTop + chartH + 30);
+                });
+
+                energyCtx.restore();
+            }
+
+            // ==========================================
+            // 9. رسم المنحنيات الجيبية مع الزمن (Dark Mode)
+            // ==========================================
+            function renderTimeGraph() {
+                if (graphWidth <= 0 || graphHeight <= 0) return;
+                graphCtx.clearRect(0, 0, graphWidth, graphHeight);
+
+                const padTop = 20;
+                const padBottom = 28;
+                const padLeft = 42;
+                const padRight = 18;
+                const plotW = Math.max(10, graphWidth - padLeft - padRight);
+                const plotH = Math.max(10, graphHeight - padTop - padBottom);
+                const centerY = padTop + plotH / 2;
+
+                const omega = Math.sqrt(state.k / state.m);
+                const maxY = Math.max(0.1, state.A);
+                const maxV = Math.max(0.2, omega * maxY);
+                const maxA = Math.max(0.5, omega * omega * maxY);
+
+                graphCtx.save();
+
+                [-1, -0.5, 0, 0.5, 1].forEach(lvl => {
+                    const y = centerY - lvl * (plotH * 0.44);
+                    graphCtx.beginPath();
+                    graphCtx.strokeStyle = lvl === 0 ? '#64748b' : 'rgba(51, 65, 85, 0.42)';
+                    graphCtx.lineWidth = lvl === 0 ? 1.5 : 1;
+                    graphCtx.moveTo(padLeft, y);
+                    graphCtx.lineTo(graphWidth - padRight, y);
+                    graphCtx.stroke();
+                });
+
+                graphCtx.fillStyle = '#94a3b8';
+                graphCtx.font = `600 10px ${FONT_SANS}`;
+                graphCtx.textAlign = 'right';
+                graphCtx.textBaseline = 'middle';
+                graphCtx.fillText('+أقصى', padLeft - 6, centerY - plotH * 0.44);
+                graphCtx.fillText('0', padLeft - 6, centerY);
+                graphCtx.fillText('-أقصى', padLeft - 6, centerY + plotH * 0.44);
+
+                const endTime = Math.max(state.maxHistoryTime, state.t);
+                const startTime = endTime - state.maxHistoryTime;
+
+                const firstSec = Math.ceil(startTime);
+                const lastSec = Math.floor(endTime);
+                graphCtx.textAlign = 'center';
+                for (let s = firstSec; s <= lastSec; s++) {
+                    const px = padLeft + ((s - startTime) / state.maxHistoryTime) * plotW;
+                    graphCtx.strokeStyle = 'rgba(51, 65, 85, 0.35)';
+                    graphCtx.lineWidth = 1;
+                    graphCtx.beginPath();
+                    graphCtx.moveTo(px, padTop);
+                    graphCtx.lineTo(px, padTop + plotH);
+                    graphCtx.stroke();
+
+                    graphCtx.fillStyle = '#94a3b8';
+                    graphCtx.font = `600 10px ${FONT_MONO}`;
+                    graphCtx.fillText(`${s}s`, px, padTop + plotH + 15);
+                }
+
+                function drawCurve(key, maxVal, color, lw = 2.4) {
+                    if (state.history.length < 2) return;
+                    graphCtx.save();
+                    graphCtx.beginPath();
+                    graphCtx.strokeStyle = color;
+                    graphCtx.lineWidth = lw;
+                    graphCtx.lineJoin = 'round';
+                    graphCtx.shadowColor = color;
+                    graphCtx.shadowBlur = 7;
+
+                    let started = false;
+                    for (let i = 0; i < state.history.length; i++) {
+                        const pt = state.history[i];
+                        if (pt.t < startTime) continue;
+                        const px = padLeft + ((pt.t - startTime) / state.maxHistoryTime) * plotW;
+                        const norm = Math.max(-1.12, Math.min(1.12, pt[key] / maxVal));
+                        const py = centerY - norm * (plotH * 0.44);
+
+                        if (!started) {
+                            graphCtx.moveTo(px, py);
+                            started = true;
+                        } else {
+                            graphCtx.lineTo(px, py);
+                        }
+                    }
+                    graphCtx.stroke();
+
+                    const last = state.history[state.history.length - 1];
+                    if (last && last.t >= startTime) {
+                        const lx = padLeft + ((last.t - startTime) / state.maxHistoryTime) * plotW;
+                        const lNorm = Math.max(-1.12, Math.min(1.12, last[key] / maxVal));
+                        const ly = centerY - lNorm * (plotH * 0.44);
+
+                        graphCtx.fillStyle = color;
+                        graphCtx.beginPath();
+                        graphCtx.arc(lx, ly, 4.5, 0, Math.PI * 2);
+                        graphCtx.fill();
+                        graphCtx.shadowBlur = 0;
+                        graphCtx.strokeStyle = '#ffffff';
+                        graphCtx.lineWidth = 1.5;
+                        graphCtx.stroke();
+                    }
+                    graphCtx.restore();
+                }
+
+                if (state.showGraphA) drawCurve('a', maxA, '#fb7185', 2.1);
+                if (state.showGraphV) drawCurve('v', maxV, '#34d399', 2.3);
+                if (state.showGraphY) drawCurve('y', maxY, '#38bdf8', 2.7);
+
+                graphCtx.restore();
+            }
+
+            // ==========================================
+            // 10. أحداث لوحة التحكم (Event Listeners)
+            // ==========================================
+            sliderK.addEventListener('input', (e) => {
+                state.k = parseFloat(e.target.value);
+                valK.textContent = `${state.k.toFixed(0)} N/m`;
+                state.a = getAcceleration(state.y, state.v);
+                updateConstantsUI();
+                updateReadoutsUI();
+            });
+
+            sliderM.addEventListener('input', (e) => {
+                state.m = parseFloat(e.target.value);
+                valM.textContent = `${state.m.toFixed(1)} kg`;
+                state.a = getAcceleration(state.y, state.v);
+                updateConstantsUI();
+                updateReadoutsUI();
+            });
+
+            sliderA.addEventListener('input', (e) => {
+                state.A = parseFloat(e.target.value);
+                valA.textContent = `${state.A.toFixed(2)} m`;
+                resetSimulation();
+            });
+
+            sliderB.addEventListener('input', (e) => {
+                state.b = parseFloat(e.target.value);
+                valB.textContent = `${state.b.toFixed(2)} N·s/m`;
+                state.a = getAcceleration(state.y, state.v);
+                updateReadoutsUI();
+            });
+
+            function setGravity(newG) {
+                state.g = newG;
+                sliderG.value = newG;
+                valG.textContent = `${newG.toFixed(2)} m/s²`;
+                updateConstantsUI();
+                updateReadoutsUI();
+
+                planetBtns.forEach(btn => {
+                    const btnG = parseFloat(btn.dataset.g);
+                    btn.classList.toggle('planet-active', Math.abs(btnG - newG) < 0.05);
+                });
+            }
+
+            sliderG.addEventListener('input', (e) => {
+                setGravity(parseFloat(e.target.value));
+            });
+
+            planetBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    setGravity(parseFloat(btn.dataset.g));
+                });
+            });
+
+            function setPlayingState(playing) {
+                state.isPlaying = playing;
+                if (playing) {
+                    iconPause.classList.remove('hidden');
+                    iconPlay.classList.add('hidden');
+                    textPlayPause.textContent = 'إيقاف مؤقت';
+                    btnPlayPause.classList.remove('is-paused');
+                } else {
+                    iconPause.classList.add('hidden');
+                    iconPlay.classList.remove('hidden');
+                    textPlayPause.textContent = 'تشغيل';
+                    btnPlayPause.classList.add('is-paused');
+                }
+            }
+
+            btnPlayPause.addEventListener('click', () => {
+                setPlayingState(!state.isPlaying);
+            });
+
+            btnStep.addEventListener('click', () => {
+                if (state.isPlaying) setPlayingState(false);
+                const subSteps = 4;
+                const dt = 0.02 / subSteps;
+                for (let i = 0; i < subSteps; i++) {
+                    stepPhysics(dt);
+                }
+                updateReadoutsUI();
+            });
+
+            btnSlow.addEventListener('click', () => {
+                state.isSlowMo = !state.isSlowMo;
+                btnSlow.setAttribute('data-active', state.isSlowMo ? 'true' : 'false');
+                btnSlow.classList.toggle('slow-active', state.isSlowMo);
+            });
+
+            btnReset.addEventListener('click', () => {
+                resetSimulation();
+                setPlayingState(true);
+            });
+
+            chkVecFs.addEventListener('change', (e) => state.showVecFs = e.target.checked);
+            chkVecFg.addEventListener('change', (e) => state.showVecFg = e.target.checked);
+            chkVecFnet.addEventListener('change', (e) => state.showVecFnet = e.target.checked);
+            chkVecV.addEventListener('change', (e) => state.showVecV = e.target.checked);
+
+            chkGraphY.addEventListener('change', (e) => state.showGraphY = e.target.checked);
+            chkGraphV.addEventListener('change', (e) => state.showGraphV = e.target.checked);
+            chkGraphA.addEventListener('change', (e) => state.showGraphA = e.target.checked);
+
+            // ==========================================
+            // 11. حلقة التحديث الرئيسية (Animation Loop)
+            // ==========================================
+            let lastTimestamp = null;
+
+            function animate(timestamp) {
+                if (!lastTimestamp) lastTimestamp = timestamp;
+                let frameDt = (timestamp - lastTimestamp) / 1000;
+                lastTimestamp = timestamp;
+
+                if (frameDt > 0.05) frameDt = 0.05;
+
+                if (state.isPlaying && !state.isDragging) {
+                    const effectiveDt = state.isSlowMo ? frameDt * 0.25 : frameDt;
+                    const subSteps = 6;
+                    const dt = effectiveDt / subSteps;
+                    for (let i = 0; i < subSteps; i++) {
+                        stepPhysics(dt);
+                    }
+                    updateReadoutsUI();
+                }
+
+                renderSimulation();
+                renderEnergyChart();
+                renderTimeGraph();
+
+                requestAnimationFrame(animate);
+            }
+
+            function init() {
+                resizeCanvases();
+                resetSimulation();
+                requestAnimationFrame(animate);
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', init);
+            } else {
+                init();
+            }
+            window.addEventListener('load', resizeCanvases);
+        })();
+    </script>
+</body>
+</html>
