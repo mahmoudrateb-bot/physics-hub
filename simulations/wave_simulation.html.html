@@ -3,44 +3,513 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070b14" />
   <title>مختبر الموجات الجيبية التفاعلي — فيزياء</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Cairo & Tajawal -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
-  <!-- KaTeX for crisp math rendering -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body);"></script>
-
   <style>
     :root {
       --bg-dark: #070b14;
-      --panel-bg: #0f172a;
-      --panel-border: #1e293b;
+      --panel-bg: rgba(15, 23, 42, 0.86);
+      --panel-border: rgba(51, 65, 85, 0.72);
+      --border-soft: #1e293b;
       --accent-cyan: #22d3ee;
       --accent-amber: #fbbf24;
       --accent-rose: #fb7185;
       --accent-emerald: #34d399;
+      --font-sans: 'Cairo', 'Tajawal', 'Segoe UI', 'Tahoma', 'Noto Sans Arabic', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Cascadia Code', 'Consolas', 'Courier New', monospace;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
-      font-family: 'Cairo', 'Tajawal', sans-serif;
+      margin: 0;
+      padding: 0;
     }
 
     body {
+      font-family: var(--font-sans);
       background-color: var(--bg-dark);
       color: #f1f5f9;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
       overflow-x: hidden;
+      line-height: 1.5;
       background-image:
-        radial-gradient(circle at 15% 15%, rgba(34, 211, 238, 0.06) 0%, transparent 45%),
+        radial-gradient(circle at 15% 15%, rgba(34, 211, 238, 0.065) 0%, transparent 45%),
         radial-gradient(circle at 85% 85%, rgba(251, 191, 36, 0.05) 0%, transparent 45%);
     }
 
-    /* Custom Range Sliders */
+    .hidden {
+      display: none !important;
+    }
+
+    .ltr-num {
+      direction: ltr;
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      unicode-bidi: isolate;
+    }
+
+    /* Offline Math Formatting (replaces external KaTeX) */
+    .math-inline {
+      direction: ltr;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.18em;
+      font-family: 'Cambria Math', 'Times New Roman', Georgia, serif;
+      font-style: italic;
+      unicode-bidi: isolate;
+      vertical-align: middle;
+    }
+
+    .math-sym {
+      direction: ltr;
+      display: inline-block;
+      font-family: 'Cambria Math', 'Times New Roman', Georgia, serif;
+      font-style: italic;
+      font-weight: 700;
+      unicode-bidi: isolate;
+    }
+
+    .math-upright {
+      font-style: normal;
+      font-family: var(--font-sans);
+    }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.05;
+      font-size: 0.88em;
+      margin: 0 0.12em;
+    }
+
+    .frac > span:first-child {
+      border-bottom: 1.2px solid currentColor;
+      padding: 0 0.22em 0.08em;
+    }
+
+    .frac > span:last-child {
+      padding: 0.08em 0.22em 0;
+    }
+
+    .paren-big {
+      font-style: normal;
+      font-size: 1.65em;
+      line-height: 0.8;
+      font-weight: 300;
+      transform: scaleY(1.1);
+      display: inline-block;
+    }
+
+    /* Glass Panels & Layout */
+    .glass-panel {
+      background: var(--panel-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--panel-border);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.62);
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      border-bottom: 1px solid var(--border-soft);
+      padding: 0.75rem 1rem;
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.9rem;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 0.78rem;
+      background: linear-gradient(135deg, #22d3ee, #2563eb);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(34, 211, 238, 0.24);
+      flex-shrink: 0;
+    }
+
+    .brand-icon svg {
+      width: 24px;
+      height: 24px;
+      color: #020617;
+    }
+
+    .brand-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: #94a3b8;
+    }
+
+    /* Navigation Tabs */
+    .tabs-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      width: 100%;
+    }
+
+    .tab-btn {
+      font-family: var(--font-sans);
+      flex: 1 1 auto;
+      padding: 0.6rem 0.95rem;
+      border-radius: 0.78rem;
+      border: 1px solid #334155;
+      background: rgba(15, 23, 42, 0.85);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      cursor: pointer;
+      transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .tab-btn:hover {
+      color: #ffffff;
+      border-color: #475569;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.2), rgba(59, 130, 246, 0.22));
+      border-color: #22d3ee;
+      color: #22d3ee;
+      box-shadow: 0 0 20px rgba(34, 211, 238, 0.2);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .dot-cyan { background: #22d3ee; }
+    .dot-amber { background: #fbbf24; }
+    .dot-rose { background: #fb7185; }
+    .dot-emerald { background: #34d399; }
+
+    /* Toast Notification */
+    #toast-box {
+      position: fixed;
+      bottom: 1.25rem;
+      left: 1.25rem;
+      z-index: 50;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(1rem);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    #toast-box.toast-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast-inner {
+      border: 1px solid rgba(34, 211, 238, 0.55);
+      color: #a5f3fc;
+      padding: 0.75rem 1rem;
+      border-radius: 0.78rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.75);
+    }
+
+    .toast-ping {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #22d3ee;
+      box-shadow: 0 0 12px #22d3ee;
+      animation: pingDot 1.2s infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes pingDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: 0.45; }
+    }
+
+    /* Main Workspace */
+    .workspace {
+      flex: 1;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1rem;
+    }
+
+    .tab-section {
+      display: flex;
+      flex-direction: column;
+      gap: 1.35rem;
+    }
+
+    .panel-box {
+      border-radius: 1rem;
+      padding: 1rem;
+    }
+
+    .panel-box-lg {
+      border-radius: 1rem;
+      padding: 1.2rem;
+    }
+
+    /* Action Bar & Buttons */
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn {
+      font-family: var(--font-sans);
+      padding: 0.6rem 0.95rem;
+      border-radius: 0.75rem;
+      border: 1px solid #475569;
+      background: #1e293b;
+      color: #e2e8f0;
+      font-weight: 700;
+      font-size: 0.84rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .btn:hover { background: #334155; }
+    .btn:active { transform: scale(0.96); }
+
+    .btn-cyan {
+      background: #06b6d4;
+      border-color: #22d3ee;
+      color: #020617;
+      box-shadow: 0 6px 18px rgba(34, 211, 238, 0.22);
+    }
+    .btn-cyan:hover { background: #22d3ee; }
+
+    .btn-pulse {
+      background: linear-gradient(90deg, #f59e0b, #f97316);
+      border-color: rgba(251, 191, 36, 0.5);
+      color: #020617;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.25);
+    }
+    .btn-pulse:hover {
+      background: linear-gradient(90deg, #fbbf24, #fb923c);
+    }
+
+    .btn-emerald {
+      background: #10b981;
+      border-color: #34d399;
+      color: #020617;
+    }
+    .btn-emerald:hover { background: #34d399; }
+
+    .btn-labels {
+      border-color: rgba(34, 211, 238, 0.42);
+      color: #67e8f9;
+    }
+
+    .btn.slow-active {
+      border-color: #fbbf24;
+      color: #fcd34d;
+      background: rgba(251, 191, 36, 0.12);
+    }
+
+    .btn-eq {
+      width: 100%;
+      padding: 0.85rem 1.4rem;
+      border-radius: 1rem;
+      background: linear-gradient(90deg, #e11d48, #ea580c);
+      border-color: rgba(251, 113, 133, 0.45);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.98rem;
+      box-shadow: 0 10px 24px rgba(225, 29, 72, 0.3);
+    }
+    .btn-eq:hover {
+      background: linear-gradient(90deg, #f43f5e, #f97316);
+    }
+
+    /* Grids */
+    .main-grid-12 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.35rem;
+    }
+
+    .stack-md {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    .stack-sm {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.9rem;
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.7rem;
+    }
+
+    .eq-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.15rem;
+      align-items: center;
+    }
+
+    .eq-counters {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      text-align: center;
+    }
+
+    /* Panel Headers & Badges */
+    .section-head-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .head-title-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .chip {
+      padding: 0.25rem 0.65rem;
+      border-radius: 0.5rem;
+      font-size: 0.74rem;
+      font-weight: 800;
+      border: 1px solid transparent;
+    }
+
+    .chip-cyan { background: rgba(34, 211, 238, 0.14); border-color: rgba(34, 211, 238, 0.4); color: #67e8f9; }
+    .chip-amber { background: rgba(251, 191, 36, 0.15); border-color: rgba(251, 191, 36, 0.42); color: #fcd34d; }
+
+    .h2-title { font-size: 0.94rem; font-weight: 700; color: #ffffff; }
+    .h2-lg { font-size: 1.05rem; font-weight: 800; color: #ffffff; }
+
+    .h3-panel {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #ffffff;
+      border-bottom: 1px solid var(--border-soft);
+      padding-bottom: 0.65rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .hint-amber {
+      font-size: 0.74rem;
+      color: #fbbf24;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .ribbon-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #fbbf24;
+      box-shadow: 0 0 8px #fbbf24;
+      display: inline-block;
+    }
+
+    .meta-note { font-size: 0.74rem; color: #94a3b8; }
+    .text-rose-bold { font-size: 0.75rem; color: #fb7185; font-weight: 700; }
+
+    /* Canvas Wrappers */
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      border-radius: 1rem;
+      overflow: hidden;
+      background: #060a12;
+      border: 1px solid var(--border-soft);
+      box-shadow: inset 0 0 25px rgba(0, 0, 0, 0.8);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .h-yx { height: 265px; }
+    .h-yt { height: 245px; }
+    .h-trans { height: 230px; }
+    .h-long { height: 260px; }
+    .h-eq { height: 325px; }
+
+    /* Sliders */
     input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
@@ -71,286 +540,405 @@
       background: #67e8f9;
     }
 
-    input[type="range"].slider-amber::-webkit-slider-thumb {
-      background: #fbbf24;
-      box-shadow: 0 0 12px rgba(251, 191, 36, 0.8);
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #22d3ee;
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.8);
+      cursor: pointer;
+      border: 2px solid #0f172a;
     }
 
-    input[type="range"].slider-emerald::-webkit-slider-thumb {
-      background: #34d399;
-      box-shadow: 0 0 12px rgba(52, 211, 153, 0.8);
+    input[type="range"].slider-amber::-webkit-slider-thumb { background: #fbbf24; box-shadow: 0 0 12px rgba(251, 191, 36, 0.8); }
+    input[type="range"].slider-amber::-moz-range-thumb { background: #fbbf24; box-shadow: 0 0 12px rgba(251, 191, 36, 0.8); }
+
+    input[type="range"].slider-emerald::-webkit-slider-thumb { background: #34d399; box-shadow: 0 0 12px rgba(52, 211, 153, 0.8); }
+    input[type="range"].slider-emerald::-moz-range-thumb { background: #34d399; box-shadow: 0 0 12px rgba(52, 211, 153, 0.8); }
+
+    input[type="range"].slider-rose::-webkit-slider-thumb { background: #fb7185; box-shadow: 0 0 12px rgba(251, 113, 133, 0.8); }
+    input[type="range"].slider-rose::-moz-range-thumb { background: #fb7185; box-shadow: 0 0 12px rgba(251, 113, 133, 0.8); }
+
+    .slider-block {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
     }
 
-    input[type="range"].slider-rose::-webkit-slider-thumb {
-      background: #fb7185;
-      box-shadow: 0 0 12px rgba(251, 113, 133, 0.8);
+    .slider-block.divider-top {
+      padding-top: 0.7rem;
+      border-top: 1px solid var(--border-soft);
     }
 
-    .glass-panel {
-      background: rgba(15, 23, 42, 0.85);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(51, 65, 85, 0.7);
-      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6);
+    .slider-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      gap: 0.4rem;
     }
 
-    .canvas-wrapper {
-      position: relative;
-      width: 100%;
+    .slider-desc {
+      font-size: 0.7rem;
+      color: #94a3b8;
+    }
+
+    .c-rose { color: #fda4af; font-weight: 700; }
+    .c-rose-val { color: #fb7185; font-weight: 800; }
+    .c-cyan { color: #67e8f9; font-weight: 700; }
+    .c-cyan-val { color: #22d3ee; font-weight: 800; }
+    .c-emerald { color: #6ee7b7; font-weight: 700; }
+    .c-emerald-val { color: #34d399; font-weight: 800; }
+    .c-amber { color: #fcd34d; font-weight: 700; }
+    .c-amber-val { color: #fbbf24; font-weight: 800; }
+
+    /* Calc Cards */
+    .calc-card {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid var(--border-soft);
+      border-radius: 0.75rem;
+      padding: 0.72rem;
+    }
+
+    .calc-label {
+      font-size: 0.73rem;
+      color: #94a3b8;
+      margin-bottom: 0.25rem;
+    }
+
+    .calc-val {
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+
+    .tip-box {
+      background: rgba(8, 51, 68, 0.34);
+      border: 1px solid rgba(34, 211, 238, 0.32);
+      border-radius: 0.75rem;
+      padding: 0.75rem;
+      font-size: 0.76rem;
+      color: #cffafe;
+      line-height: 1.65;
+    }
+
+    /* Tab 2 Controls & Summary */
+    .t2-controls-row {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .t2-sliders-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    .t2-slider-item {
+      flex: 1 1 140px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .summary-card {
       border-radius: 1rem;
-      overflow: hidden;
-      background: #060a12;
-      border: 1px solid #1e293b;
-      box-shadow: inset 0 0 25px rgba(0, 0, 0, 0.8);
+      padding: 1rem;
+      border-right: 4px solid #22d3ee;
     }
 
-    canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
+    .summary-card.amber-border { border-right-color: #fbbf24; }
+    .summary-card h3 { font-size: 0.88rem; font-weight: 800; margin-bottom: 0.3rem; }
+    .summary-card p { font-size: 0.78rem; color: #cbd5e1; line-height: 1.7; }
+
+    /* Tab 3 Counters & Status Badges */
+    .eq-counter-card {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      border-radius: 0.75rem;
+      padding: 0.55rem 0.35rem;
+    }
+    .eq-counter-card.rose { border-color: rgba(251, 113, 133, 0.32); }
+    .eq-counter-card.amber {
+      background: rgba(251, 191, 36, 0.14);
+      border-color: rgba(251, 191, 36, 0.5);
     }
 
-    .tab-btn {
-      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    .eq-counter-label { font-size: 0.68rem; font-weight: 700; margin-bottom: 0.2rem; }
+    .eq-counter-val { font-size: 0.95rem; font-weight: 800; }
+
+    .eq-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.9rem;
+      font-size: 0.75rem;
+      font-weight: 700;
     }
 
-    .tab-btn.active {
-      background: linear-gradient(135deg, rgba(34, 211, 238, 0.2), rgba(59, 130, 246, 0.2));
-      border-color: #22d3ee;
-      color: #22d3ee;
-      box-shadow: 0 0 20px rgba(34, 211, 238, 0.2);
+    .eq-legend span.leg-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
     }
 
-    .ltr-num {
-      direction: ltr;
-      display: inline-block;
-      font-variant-numeric: tabular-nums;
+    .status-badge {
+      padding: 0.28rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border: 1px solid transparent;
     }
 
-    /* Toast message box */
-    #toast-box {
-      transition: opacity 0.3s ease, transform 0.3s ease;
+    .status-idle { background: #1e293b; border-color: #334155; color: #cbd5e1; }
+    .status-launch { background: rgba(245, 158, 11, 0.18); border-color: #fbbf24; color: #fcd34d; }
+    .status-p { background: rgba(16, 185, 129, 0.18); border-color: #34d399; color: #6ee7b7; }
+    .status-s { background: rgba(244, 63, 94, 0.18); border-color: #fb7185; color: #fda4af; }
+
+    .site-footer {
+      text-align: center;
+      padding: 0.75rem 1rem;
+      font-size: 0.74rem;
+      color: #64748b;
+      border-top: 1px solid var(--border-soft);
+      background: rgba(10, 15, 28, 0.85);
+      margin-top: 0.5rem;
+    }
+
+    /* Responsive Breakpoints */
+    @media (min-width: 640px) {
+      .workspace { padding: 1.4rem; }
+      .brand-title { font-size: 1.24rem; }
+      .tab-btn { flex: 0 0 auto; }
+      .h-yx { height: 290px; }
+      .h-yt { height: 260px; }
+      .h-trans { height: 255px; }
+      .h-long { height: 285px; }
+      .h-eq { height: 385px; }
+      .eq-counter-val { font-size: 1.05rem; }
+      .btn-eq { width: auto; }
+    }
+
+    @media (min-width: 768px) {
+      .two-col-grid { grid-template-columns: repeat(2, 1fr); }
+      .t2-controls-row { flex-direction: row; align-items: center; }
+    }
+
+    @media (min-width: 1024px) {
+      .header-inner { flex-direction: row; }
+      .tabs-nav { width: auto; }
+      .main-grid-12 { grid-template-columns: repeat(12, 1fr); }
+      .col-span-8 { grid-column: span 8; }
+      .col-span-4 { grid-column: span 4; }
+      .eq-grid { grid-template-columns: 5fr 3fr 4fr; }
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body>
 
   <!-- Header & Navigation Tabs -->
-  <header class="sticky top-0 z-40 glass-panel border-b border-slate-800 px-4 py-3">
-    <div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-4">
-      <!-- Brand / Title -->
-      <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 shrink-0">
-          <svg class="w-6 h-6 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+  <header class="site-header glass-panel">
+    <div class="header-inner">
+      <div class="brand-group">
+        <div class="brand-icon">
+          <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M2 12c2.5-6 5.5-6 8 0s5.5 6 8 0 4-6 4-6" />
           </svg>
         </div>
         <div>
-          <h1 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">
-            مختبر الموجات الجيبية التفاعلي
-          </h1>
-          <p class="text-xs text-slate-400">محاكاة فيزيائية شاملة — الحركة الاهتزازية والموجات</p>
+          <h1 class="brand-title">مختبر الموجات الجيبية التفاعلي</h1>
+          <p class="brand-sub">محاكاة فيزيائية شاملة — الحركة الاهتزازية والموجات (تعمل أوفلاين)</p>
         </div>
       </div>
 
-      <!-- 3 Main Interactive Tabs -->
-      <nav class="flex flex-wrap items-center justify-center gap-2 w-full lg:w-auto" role="tablist">
-        <button id="tab-btn-1" onclick="switchTab(1)" class="tab-btn active flex-1 sm:flex-initial px-4 py-2.5 rounded-xl border border-slate-700 bg-slate-900/80 text-sm font-bold text-slate-300 hover:text-white flex items-center justify-center gap-2 cursor-pointer">
-          <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+      <nav class="tabs-nav" role="tablist">
+        <button id="tab-btn-1" type="button" onclick="switchTab(1)" class="tab-btn active">
+          <span class="dot dot-cyan"></span>
           <span>1. مختبر الموجة ومنحنيي (y-x) و (y-t)</span>
         </button>
-        <button id="tab-btn-2" onclick="switchTab(2)" class="tab-btn flex-1 sm:flex-initial px-4 py-2.5 rounded-xl border border-slate-700 bg-slate-900/80 text-sm font-bold text-slate-300 hover:text-white flex items-center justify-center gap-2 cursor-pointer">
-          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+        <button id="tab-btn-2" type="button" onclick="switchTab(2)" class="tab-btn">
+          <span class="dot dot-amber"></span>
           <span>2. المستعرضة والطولية</span>
         </button>
-        <button id="tab-btn-3" onclick="switchTab(3)" class="tab-btn flex-1 sm:flex-initial px-4 py-2.5 rounded-xl border border-slate-700 bg-slate-900/80 text-sm font-bold text-slate-300 hover:text-white flex items-center justify-center gap-2 cursor-pointer">
-          <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+        <button id="tab-btn-3" type="button" onclick="switchTab(3)" class="tab-btn">
+          <span class="dot dot-rose"></span>
           <span>3. تطبيق الزلازل (P و S)</span>
         </button>
       </nav>
     </div>
   </header>
 
-  <!-- Floating Notification Toast (Replaces any alert) -->
-  <div id="toast-box" class="fixed bottom-5 left-5 z-50 pointer-events-none opacity-0 translate-y-4">
-    <div class="glass-panel border-cyan-500/50 text-cyan-200 px-4 py-3 rounded-xl shadow-2xl text-sm font-semibold flex items-center gap-2">
-      <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping"></span>
+  <!-- Floating Notification Toast -->
+  <div id="toast-box">
+    <div class="glass-panel toast-inner">
+      <span class="toast-ping"></span>
       <span id="toast-text">تم إرسال نبضة مفردة عبر الحبل!</span>
     </div>
   </div>
 
   <!-- Main Workspace -->
-  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6">
+  <main class="workspace">
 
     <!-- ===================================================================== -->
     <!-- TAB 1: SINE WAVE LAB & DUAL GRAPHS (y-x) AND (y-t)                    -->
     <!-- ===================================================================== -->
-    <section id="tab-1" class="space-y-6">
+    <section id="tab-1" class="tab-section">
       <!-- Top Action Bar -->
-      <div class="glass-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="btn-play-pause" onclick="togglePlay()" class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm flex items-center gap-2 shadow-lg shadow-cyan-500/20 transition cursor-pointer">
+      <div class="glass-panel panel-box action-bar">
+        <div class="btn-row">
+          <button id="btn-play-pause" type="button" onclick="togglePlay()" class="btn btn-cyan">
             <span id="play-icon">⏸</span>
             <span id="play-text">إيقاف مؤقت</span>
           </button>
 
-          <button id="btn-slow-mo" onclick="toggleSlowMo()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-sm flex items-center gap-2 transition cursor-pointer">
+          <button id="btn-slow-mo" type="button" onclick="toggleSlowMo()" class="btn">
             <span>🐢</span>
             <span id="slow-text">حركة بطيئة: إيقاف</span>
           </button>
 
-          <button id="btn-pulse" onclick="triggerPulse()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold text-sm flex items-center gap-2 shadow-lg shadow-amber-500/20 transition cursor-pointer">
+          <button id="btn-pulse" type="button" onclick="triggerPulse()" class="btn btn-pulse">
             <span>⚡</span>
             <span>إرسال نبضة مفردة (Pulse)</span>
           </button>
 
-          <button id="btn-wave-mode" onclick="setContinuousMode()" class="hidden px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm flex items-center gap-2 transition cursor-pointer">
+          <button id="btn-wave-mode" type="button" onclick="setContinuousMode()" class="btn btn-emerald hidden">
             <span>〰️</span>
             <span>العودة للموجة المستمرة</span>
           </button>
         </div>
 
-        <div class="flex items-center gap-3">
-          <button id="btn-labels" onclick="toggleLabels()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-cyan-500/40 text-cyan-300 font-bold text-sm flex items-center gap-2 transition cursor-pointer">
+        <div class="btn-row">
+          <button id="btn-labels" type="button" onclick="toggleLabels()" class="btn btn-labels">
             <span>🏷️</span>
             <span id="labels-text">التسميات التوضيحية: مفعّلة</span>
           </button>
         </div>
       </div>
 
-      <!-- Main Grid: Canvases on Right (8 cols) + Controls & Live Formulas on Left (4 cols) -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Main Grid -->
+      <div class="main-grid-12">
 
         <!-- Canvases Column -->
-        <div class="lg:col-span-8 space-y-5">
-          <!-- Canvas 1: Displacement - Position (y - x) -->
-          <div class="glass-panel rounded-2xl p-4 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-500/40 text-cyan-300 text-xs font-bold">
-                  منحنى الإزاحة - الموضع (y - x)
-                </span>
-                <h2 class="text-sm sm:text-base font-bold text-white">
-                  📸 "صورة فوتوغرافية" للحبل كله في هذه اللحظة
-                </h2>
+        <div class="col-span-8 stack-md">
+          <!-- Canvas 1: (y - x) -->
+          <div class="glass-panel panel-box stack-sm">
+            <div class="section-head-row">
+              <div class="head-title-wrap">
+                <span class="chip chip-cyan">منحنى الإزاحة - الموضع (y - x)</span>
+                <h2 class="h2-title">📸 "صورة فوتوغرافية" للحبل كله في هذه اللحظة</h2>
               </div>
-              <span class="text-xs text-amber-400 font-semibold flex items-center gap-1.5">
-                <span class="w-3 h-3 rounded-full bg-amber-400 inline-block shadow shadow-amber-400"></span>
+              <span class="hint-amber">
+                <span class="ribbon-dot"></span>
                 الشريط الملون يهتز عمودياً في مكانه فقط
               </span>
             </div>
 
-            <div class="canvas-wrapper h-64 sm:h-72">
+            <div class="canvas-wrapper h-yx">
               <canvas id="canvas-yx"></canvas>
             </div>
           </div>
 
-          <!-- Canvas 2: Displacement - Time (y - t) -->
-          <div class="glass-panel rounded-2xl p-4 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-bold">
-                  منحنى الإزاحة - الزمن (y - t)
-                </span>
-                <h2 class="text-sm sm:text-base font-bold text-white">
-                  🎥 "فيديو" يراقب حركة الشريط الملون فقط بمرور الزمن
-                </h2>
+          <!-- Canvas 2: (y - t) -->
+          <div class="glass-panel panel-box stack-sm">
+            <div class="section-head-row">
+              <div class="head-title-wrap">
+                <span class="chip chip-amber">منحنى الإزاحة - الزمن (y - t)</span>
+                <h2 class="h2-title">🎥 "فيديو" يراقب حركة الشريط الملون فقط بمرور الزمن</h2>
               </div>
-              <span class="text-xs text-slate-400">
-                الموضع المراقب: <strong id="badge-probe-x" class="text-amber-400 ltr-num">x = 3.0 m</strong>
+              <span class="meta-note">
+                الموضع المراقب: <strong id="badge-probe-x" class="c-amber-val ltr-num">x = 3.0 m</strong>
               </span>
             </div>
 
-            <div class="canvas-wrapper h-60 sm:h-64">
+            <div class="canvas-wrapper h-yt">
               <canvas id="canvas-yt"></canvas>
             </div>
           </div>
         </div>
 
         <!-- Controls & Live Physics Panel Column -->
-        <div class="lg:col-span-4 space-y-5">
+        <div class="col-span-4 stack-md">
           <!-- Sliders Panel -->
-          <div class="glass-panel rounded-2xl p-5 space-y-5">
-            <h3 class="text-base font-extrabold text-white border-b border-slate-800 pb-3 flex items-center justify-between">
+          <div class="glass-panel panel-box-lg stack-md">
+            <h3 class="h3-panel">
               <span>🎛️ لوحة التحكم الفيزيائية</span>
-              <span class="text-xs font-normal text-slate-400">غيّر القيم وراقب الأثر</span>
+              <span style="font-size:0.73rem;font-weight:400;color:#94a3b8;">غيّر القيم وراقب الأثر</span>
             </h3>
 
-            <!-- Amplitude Slider -->
-            <div class="space-y-1.5">
-              <div class="flex justify-between text-sm">
-                <label for="slider-amp" class="font-bold text-rose-300">السعة (A)</label>
-                <span id="val-amp" class="font-extrabold text-rose-400 ltr-num">1.50 m</span>
+            <!-- Amplitude -->
+            <div class="slider-block">
+              <div class="slider-label-row">
+                <label for="slider-amp" class="c-rose">السعة (A)</label>
+                <span id="val-amp" class="c-rose-val ltr-num">1.50 m</span>
               </div>
               <input id="slider-amp" type="range" min="0.5" max="3.0" step="0.1" value="1.5" class="slider-rose" />
-              <p class="text-[11px] text-slate-400">تزيد الطاقة المنقولة دون تغيير سرعة الموجة.</p>
+              <p class="slider-desc">تزيد الطاقة المنقولة دون تغيير سرعة الموجة.</p>
             </div>
 
-            <!-- Frequency Slider -->
-            <div class="space-y-1.5">
-              <div class="flex justify-between text-sm">
-                <label for="slider-freq" class="font-bold text-cyan-300">التردد (f) — سرعة اهتزاز اليد</label>
-                <span id="val-freq" class="font-extrabold text-cyan-400 ltr-num">0.50 Hz</span>
+            <!-- Frequency -->
+            <div class="slider-block">
+              <div class="slider-label-row">
+                <label for="slider-freq" class="c-cyan">التردد (f) — سرعة اهتزاز اليد</label>
+                <span id="val-freq" class="c-cyan-val ltr-num">0.50 Hz</span>
               </div>
               <input id="slider-freq" type="range" min="0.2" max="2.0" step="0.05" value="0.5" />
-              <p class="text-[11px] text-slate-400">يغيّر الطول الموجي ($\lambda$) عكسياً مع ثبات السرعة ($v$).</p>
+              <p class="slider-desc">يغيّر الطول الموجي (<span class="math-sym">λ</span>) عكسياً مع ثبات السرعة (<span class="math-sym">v</span>).</p>
             </div>
 
-            <!-- Tension / Wave Speed Slider -->
-            <div class="space-y-1.5">
-              <div class="flex justify-between text-sm">
-                <label for="slider-speed" class="font-bold text-emerald-300">قوة شد الحبل / سرعة الوسط (v)</label>
-                <span id="val-speed" class="font-extrabold text-emerald-400 ltr-num">3.00 m/s</span>
+            <!-- Speed -->
+            <div class="slider-block">
+              <div class="slider-label-row">
+                <label for="slider-speed" class="c-emerald">قوة شد الحبل / سرعة الوسط (v)</label>
+                <span id="val-speed" class="c-emerald-val ltr-num">3.00 m/s</span>
               </div>
               <input id="slider-speed" type="range" min="1.0" max="6.0" step="0.2" value="3.0" class="slider-emerald" />
-              <p class="text-[11px] text-slate-400">تغيير خصائص الوسط يغيّر السرعة ($v$) والطول الموجي ($\lambda$).</p>
+              <p class="slider-desc">تغيير خصائص الوسط يغيّر السرعة (<span class="math-sym">v</span>) والطول الموجي (<span class="math-sym">λ</span>).</p>
             </div>
 
-            <!-- Probe Position Slider -->
-            <div class="space-y-1.5 pt-2 border-t border-slate-800">
-              <div class="flex justify-between text-sm">
-                <label for="slider-probe" class="font-bold text-amber-300">موضع الشريط الملون المراقب (x)</label>
-                <span id="val-probe" class="font-extrabold text-amber-400 ltr-num">3.00 m</span>
+            <!-- Probe Position -->
+            <div class="slider-block divider-top">
+              <div class="slider-label-row">
+                <label for="slider-probe" class="c-amber">موضع الشريط الملون المراقب (x)</label>
+                <span id="val-probe" class="c-amber-val ltr-num">3.00 m</span>
               </div>
               <input id="slider-probe" type="range" min="0.5" max="11.5" step="0.25" value="3.0" class="slider-amber" />
-              <p class="text-[11px] text-slate-400">حرّك الشريط لملاحظة تغير الطور الابتدائي في منحنى (y - t).</p>
+              <p class="slider-desc">حرّك الشريط لملاحظة تغير الطور الابتدائي في منحنى (y - t).</p>
             </div>
           </div>
 
           <!-- Live Physics Calculations Cards -->
-          <div class="glass-panel rounded-2xl p-5 space-y-3">
-            <h3 class="text-base font-extrabold text-white border-b border-slate-800 pb-2.5">
-              📐 الحسابات الفيزيائية اللحظية
+          <div class="glass-panel panel-box-lg stack-sm">
+            <h3 class="h3-panel">
+              <span>📐 الحسابات الفيزيائية اللحظية</span>
             </h3>
 
-            <div class="grid grid-cols-2 gap-3">
-              <!-- Period T -->
-              <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
-                <div class="text-xs text-slate-400 mb-1">الزمن الدوري ($T = \frac{1}{f}$)</div>
-                <div id="calc-T" class="text-lg font-extrabold text-amber-400 ltr-num">2.00 s</div>
+            <div class="calc-grid">
+              <div class="calc-card">
+                <div class="calc-label">الزمن الدوري (<span class="math-inline">T = <span class="frac"><span>1</span><span>f</span></span></span>)</div>
+                <div id="calc-T" class="calc-val c-amber-val ltr-num">2.00 s</div>
               </div>
 
-              <!-- Wavelength Lambda -->
-              <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
-                <div class="text-xs text-slate-400 mb-1">الطول الموجي ($\lambda = \frac{v}{f}$)</div>
-                <div id="calc-lambda" class="text-lg font-extrabold text-cyan-400 ltr-num">6.00 m</div>
+              <div class="calc-card">
+                <div class="calc-label">الطول الموجي (<span class="math-inline">λ = <span class="frac"><span>v</span><span>f</span></span></span>)</div>
+                <div id="calc-lambda" class="calc-val c-cyan-val ltr-num">6.00 m</div>
               </div>
 
-              <!-- Wave Speed v -->
-              <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
-                <div class="text-xs text-slate-400 mb-1">سرعة الانتشار ($v = f \cdot \lambda$)</div>
-                <div id="calc-v" class="text-lg font-extrabold text-emerald-400 ltr-num">3.00 m/s</div>
+              <div class="calc-card">
+                <div class="calc-label">سرعة الانتشار (<span class="math-inline">v = f · λ</span>)</div>
+                <div id="calc-v" class="calc-val c-emerald-val ltr-num">3.00 m/s</div>
               </div>
 
-              <!-- Relative Energy E -->
-              <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3">
-                <div class="text-xs text-slate-400 mb-1">الطاقة النسبية ($E \propto A^2 f^2$)</div>
-                <div id="calc-E" class="text-lg font-extrabold text-rose-400 ltr-num">0.56 J*</div>
+              <div class="calc-card">
+                <div class="calc-label">الطاقة النسبية (<span class="math-inline">E ∝ A<sup>2</sup>f<sup>2</sup></span>)</div>
+                <div id="calc-E" class="calc-val c-rose-val ltr-num">0.56 J*</div>
               </div>
             </div>
 
-            <!-- Didactic Insight Box -->
-            <div class="bg-cyan-950/30 border border-cyan-500/30 rounded-xl p-3 text-xs text-cyan-100 leading-relaxed">
-              <strong>💡 قاعدة ذهبية:</strong> لاحظ أن تغيير <strong>التردد ($f$)</strong> أو <strong>السعة ($A$)</strong> لا يغيّر سرعة الموجة ($v$)؛ لأن السرعة يحددها الوسط (شد الحبل) فقط!
+            <div class="tip-box">
+              <strong>💡 قاعدة ذهبية:</strong> لاحظ أن تغيير <strong>التردد (<span class="math-sym">f</span>)</strong> أو <strong>السعة (<span class="math-sym">A</span>)</strong> لا يغيّر سرعة الموجة (<span class="math-sym">v</span>)؛ لأن السرعة يحددها الوسط (شد الحبل) فقط!
             </div>
           </div>
         </div>
@@ -360,85 +948,72 @@
     <!-- ===================================================================== -->
     <!-- TAB 2: TRANSVERSE VS LONGITUDINAL WAVES COMPARISON                    -->
     <!-- ===================================================================== -->
-    <section id="tab-2" class="hidden space-y-6">
-      <!-- Controls Header -->
-      <div class="glass-panel rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row items-center justify-between gap-4">
+    <section id="tab-2" class="tab-section hidden">
+      <div class="glass-panel panel-box-lg t2-controls-row">
         <div>
-          <h2 class="text-lg font-extrabold text-white">مقارنة اتجاه اهتزاز الجزيئات بالنسبة لاتجاه انتشار الموجة</h2>
-          <p class="text-xs text-slate-400 mt-0.5">راقب الجزيء المميز باللون الأحمر في كلا الوسطين وقارن مسار حركته</p>
+          <h2 class="h2-lg">مقارنة اتجاه اهتزاز الجزيئات بالنسبة لاتجاه انتشار الموجة</h2>
+          <p class="meta-note" style="margin-top:0.2rem;">راقب الجزيء المميز باللون الأحمر في كلا الوسطين وقارن مسار حركته</p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-4 w-full md:w-auto">
-          <div class="flex-1 sm:w-44 space-y-1">
-            <div class="flex justify-between text-xs">
-              <span class="text-cyan-300 font-bold">التردد (f)</span>
-              <span id="val-t2-freq" class="text-cyan-400 font-bold ltr-num">0.8 Hz</span>
+        <div class="t2-sliders-group">
+          <div class="t2-slider-item">
+            <div class="slider-label-row" style="font-size:0.75rem;">
+              <span class="c-cyan">التردد (f)</span>
+              <span id="val-t2-freq" class="c-cyan-val ltr-num">0.8 Hz</span>
             </div>
             <input id="slider-t2-freq" type="range" min="0.3" max="1.8" step="0.1" value="0.8" />
           </div>
 
-          <div class="flex-1 sm:w-44 space-y-1">
-            <div class="flex justify-between text-xs">
-              <span class="text-rose-300 font-bold">السعة (A)</span>
-              <span id="val-t2-amp" class="text-rose-400 font-bold ltr-num">1.0</span>
+          <div class="t2-slider-item">
+            <div class="slider-label-row" style="font-size:0.75rem;">
+              <span class="c-rose">السعة (A)</span>
+              <span id="val-t2-amp" class="c-rose-val ltr-num">1.0</span>
             </div>
             <input id="slider-t2-amp" type="range" min="0.4" max="1.5" step="0.1" value="1.0" class="slider-rose" />
           </div>
 
-          <button onclick="togglePlay()" class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm cursor-pointer">
+          <button type="button" onclick="togglePlay()" class="btn btn-cyan">
             <span id="t2-play-text">⏸ إيقاف / تشغيل</span>
           </button>
         </div>
       </div>
 
-      <!-- Top Canvas: Transverse Wave -->
-      <div class="glass-panel rounded-2xl p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <span class="px-3 py-1 rounded-lg bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 text-xs font-extrabold">
-              1. الموجة المستعرضة (Transverse Wave) — مثل موجات الحبل
-            </span>
-          </div>
-          <span class="text-xs text-rose-400 font-bold">
-            ↕️ الجزيء الأحمر يهتز عمودياً (لأعلى ولأسفل) متعامداً مع اتجاه الانتشار (←)
-          </span>
+      <!-- Transverse Wave -->
+      <div class="glass-panel panel-box stack-sm">
+        <div class="section-head-row">
+          <span class="chip chip-cyan">1. الموجة المستعرضة (Transverse Wave) — مثل موجات الحبل</span>
+          <span class="text-rose-bold">↕️ الجزيء الأحمر يهتز عمودياً (لأعلى ولأسفل) متعامداً مع اتجاه الانتشار (←)</span>
         </div>
 
-        <div class="canvas-wrapper h-56 sm:h-64">
+        <div class="canvas-wrapper h-trans">
           <canvas id="canvas-transverse"></canvas>
         </div>
       </div>
 
-      <!-- Bottom Canvas: Longitudinal Wave -->
-      <div class="glass-panel rounded-2xl p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <span class="px-3 py-1 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-extrabold">
-              2. الموجة الطولية (Longitudinal Wave) — مثل الصوت والملف الزنبركي
-            </span>
-          </div>
-          <span class="text-xs text-rose-400 font-bold">
-            ↔️ الجزيء الأحمر يهتز أفقياً (يميناً ويساراً) موازياً لاتجاه الانتشار (←)
-          </span>
+      <!-- Longitudinal Wave -->
+      <div class="glass-panel panel-box stack-sm">
+        <div class="section-head-row">
+          <span class="chip chip-amber">2. الموجة الطولية (Longitudinal Wave) — مثل الصوت والملف الزنبركي</span>
+          <span class="text-rose-bold">↔️ الجزيء الأحمر يهتز أفقياً (يميناً ويساراً) موازياً لاتجاه الانتشار (←)</span>
         </div>
 
-        <div class="canvas-wrapper h-64 sm:h-72">
+        <div class="canvas-wrapper h-long">
           <canvas id="canvas-longitudinal"></canvas>
         </div>
       </div>
 
-      <!-- Summary Comparison Cards -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="glass-panel rounded-2xl p-4 border-r-4 border-r-cyan-400">
-          <h3 class="font-extrabold text-cyan-300 text-sm mb-1">خصائص الموجة المستعرضة</h3>
-          <p class="text-xs text-slate-300 leading-relaxed">
-            تتكون من <strong>قمم</strong> (أعلى إزاحة) و<strong>قيعان</strong> (أدنى إزاحة). يُقاس الطول الموجي ($\lambda$) بالمسافة بين قمتين متتاليتين أو قاعين متتاليين.
+      <!-- Summary Cards -->
+      <div class="two-col-grid">
+        <div class="glass-panel summary-card">
+          <h3 class="c-cyan">خصائص الموجة المستعرضة</h3>
+          <p>
+            تتكون من <strong>قمم</strong> (أعلى إزاحة) و<strong>قيعان</strong> (أدنى إزاحة). يُقاس الطول الموجي (<span class="math-sym">λ</span>) بالمسافة بين قمتين متتاليتين أو قاعين متتاليين.
           </p>
         </div>
-        <div class="glass-panel rounded-2xl p-4 border-r-4 border-r-amber-400">
-          <h3 class="font-extrabold text-amber-300 text-sm mb-1">خصائص الموجة الطولية</h3>
-          <p class="text-xs text-slate-300 leading-relaxed">
-            تتكون من <strong>تضاغطات</strong> (مناطق تقارب الجزيئات وارتفاع الضغط) و<strong>تخلخلات</strong> (مناطق تباعد الجزيئات). يُقاس الطول الموجي ($\lambda$) بين مركزي تضاغطين متتاليين.
+        <div class="glass-panel summary-card amber-border">
+          <h3 class="c-amber">خصائص الموجة الطولية</h3>
+          <p>
+            تتكون من <strong>تضاغطات</strong> (مناطق تقارب الجزيئات وارتفاع الضغط) و<strong>تخلخلات</strong> (مناطق تباعد الجزيئات). يُقاس الطول الموجي (<span class="math-sym">λ</span>) بين مركزي تضاغطين متتاليين.
           </p>
         </div>
       </div>
@@ -447,84 +1022,110 @@
     <!-- ===================================================================== -->
     <!-- TAB 3: EARTHQUAKE P-WAVES & S-WAVES APPLICATION (HELWAN STATION)      -->
     <!-- ===================================================================== -->
-    <section id="tab-3" class="hidden space-y-6">
+    <section id="tab-3" class="tab-section hidden">
       <!-- Earthquake Controls & Live Timer -->
-      <div class="glass-panel rounded-2xl p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-        <div class="lg:col-span-5 space-y-2">
-          <div class="flex justify-between text-sm">
-            <label for="slider-eq-dist" class="font-extrabold text-white">المسافة بين بؤرة الزلزال ومحطة الرصد بحلوان ($d$)</label>
-            <span id="val-eq-dist" class="font-extrabold text-cyan-400 ltr-num">500 km</span>
+      <div class="glass-panel panel-box-lg eq-grid">
+        <div class="slider-block">
+          <div class="slider-label-row">
+            <label for="slider-eq-dist" style="font-weight:800;color:#ffffff;">المسافة بين بؤرة الزلزال ومحطة الرصد بحلوان (<span class="math-sym">d</span>)</label>
+            <span id="val-eq-dist" class="c-cyan-val ltr-num">500 km</span>
           </div>
           <input id="slider-eq-dist" type="range" min="100" max="1000" step="25" value="500" />
-          <div class="flex justify-between text-[11px] text-slate-400">
+          <div style="display:flex;justify-content:space-between;font-size:0.7rem;color:#94a3b8;">
             <span>100 كم (قريب)</span>
             <span>500 كم</span>
             <span>1000 كم (بعيد)</span>
           </div>
         </div>
 
-        <div class="lg:col-span-3 flex justify-center">
-          <button onclick="triggerEarthquake()" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-gradient-to-r from-rose-600 to-orange-600 hover:from-rose-500 hover:to-orange-500 text-white font-extrabold text-base shadow-xl shadow-rose-600/30 flex items-center justify-center gap-2 transition transform active:scale-95 cursor-pointer">
+        <div style="display:flex;justify-content:center;">
+          <button type="button" onclick="triggerEarthquake()" class="btn btn-eq">
             <span>🌋</span>
             <span>أحدث زلزالاً!</span>
           </button>
         </div>
 
-        <!-- Live Warning Time Counters -->
-        <div class="lg:col-span-4 grid grid-cols-3 gap-2 text-center">
-          <div class="bg-slate-900/90 border border-emerald-500/30 rounded-xl p-2.5">
-            <div class="text-[11px] text-emerald-300 font-bold">وصول P (6 km/s)</div>
-            <div id="eq-time-p" class="text-base sm:text-lg font-extrabold text-emerald-400 ltr-num">83.3 s</div>
+        <div class="eq-counters">
+          <div class="eq-counter-card">
+            <div class="eq-counter-label c-emerald">وصول P (6 km/s)</div>
+            <div id="eq-time-p" class="eq-counter-val c-emerald-val ltr-num">83.3 s</div>
           </div>
-          <div class="bg-slate-900/90 border border-rose-500/30 rounded-xl p-2.5">
-            <div class="text-[11px] text-rose-300 font-bold">وصول S (3.5 km/s)</div>
-            <div id="eq-time-s" class="text-base sm:text-lg font-extrabold text-rose-400 ltr-num">142.9 s</div>
+          <div class="eq-counter-card rose">
+            <div class="eq-counter-label c-rose">وصول S (3.5 km/s)</div>
+            <div id="eq-time-s" class="eq-counter-val c-rose-val ltr-num">142.9 s</div>
           </div>
-          <div class="bg-amber-500/15 border border-amber-400/50 rounded-xl p-2.5">
-            <div class="text-[11px] text-amber-300 font-extrabold">فترة التحذير ($\Delta t$)</div>
-            <div id="eq-warning-dt" class="text-base sm:text-lg font-extrabold text-amber-400 ltr-num">59.5 s</div>
+          <div class="eq-counter-card amber">
+            <div class="eq-counter-label c-amber">فترة التحذير (<span class="math-sym">Δt</span>)</div>
+            <div id="eq-warning-dt" class="eq-counter-val c-amber-val ltr-num">59.5 s</div>
           </div>
         </div>
       </div>
 
       <!-- Earthquake Simulation Canvas -->
-      <div class="glass-panel rounded-2xl p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-3 text-xs font-bold">
-            <span class="flex items-center gap-1.5 text-emerald-400">
-              <span class="w-3 h-3 rounded-full bg-emerald-400 inline-block"></span>
+      <div class="glass-panel panel-box stack-sm">
+        <div class="section-head-row">
+          <div class="eq-legend">
+            <span class="leg-item c-emerald-val">
+              <span class="dot dot-emerald"></span>
               موجات أولية P (طولية أسرع: 6 km/s)
             </span>
-            <span class="flex items-center gap-1.5 text-rose-400">
-              <span class="w-3 h-3 rounded-full bg-rose-500 inline-block"></span>
+            <span class="leg-item c-rose-val">
+              <span class="dot dot-rose"></span>
               موجات ثانوية S (مستعرضة أبطأ: 3.5 km/s)
             </span>
           </div>
-          <div id="eq-status-badge" class="px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-xs font-bold text-slate-300">
+          <div id="eq-status-badge" class="status-badge status-idle">
             اضغط على "أحدث زلزالاً!" لبدء الرصد
           </div>
         </div>
 
-        <div class="canvas-wrapper h-80 sm:h-96">
+        <div class="canvas-wrapper h-eq">
           <canvas id="canvas-earthquake"></canvas>
         </div>
       </div>
 
       <!-- Scientific Explanation Box -->
-      <div class="glass-panel rounded-2xl p-4 border-r-4 border-r-amber-400 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div class="space-y-1">
-          <h3 class="text-sm font-extrabold text-amber-300">لماذا تزداد فترة التحذير ($\Delta t$) كلما ابتعدت محطة الرصد عن بؤرة الزلزال؟</h3>
-          <p class="text-xs text-slate-300 leading-relaxed">
-            لأن موجات <strong>P</strong> الطولية تدفع جزيئات الصخور وتجذبها في نفس خط الانتشار فتكون أسرع ($6\text{ km/s}$)، بينما موجات <strong>S</strong> المستعرضة تحرك الصخور جانبياً فتواجه مقاومة أكبر وتكون أبطأ ($3.5\text{ km/s}$). ومع زيادة المسافة ($d$) يتراكم الفارق الزمني بينهما وفق العلاقة:
-            <span class="text-amber-300 font-bold ltr-num">$\Delta t = t_S - t_P = d \left(\frac{1}{3.5} - \frac{1}{6}\right)$</span>
-          </p>
-        </div>
+      <div class="glass-panel summary-card amber-border">
+        <h3 class="c-amber">لماذا تزداد فترة التحذير (<span class="math-sym">Δt</span>) كلما ابتعدت محطة الرصد عن بؤرة الزلزال؟</h3>
+        <p>
+          لأن موجات <strong>P</strong> الطولية تدفع جزيئات الصخور وتجذبها في نفس خط الانتشار فتكون أسرع (<span class="ltr-num">6 km/s</span>)، بينما موجات <strong>S</strong> المستعرضة تحرك الصخور جانبياً فتواجه مقاومة أكبر وتكون أبطأ (<span class="ltr-num">3.5 km/s</span>). ومع زيادة المسافة (<span class="math-sym">d</span>) يتراكم الفارق الزمني بينهما وفق العلاقة:
+          <span class="c-amber-val math-inline" style="margin-right:0.35rem;">
+            Δt = t<sub>S</sub> − t<sub>P</sub> = d <span class="paren-big">(</span><span class="frac"><span>1</span><span>3.5</span></span> − <span class="frac"><span>1</span><span>6</span></span><span class="paren-big">)</span>
+          </span>
+        </p>
       </div>
     </section>
 
   </main>
 
+  <footer class="site-footer">
+    مختبر الموجات الجيبية التفاعلي — نسخة مستقلة تعمل أوفلاين بالكامل
+  </footer>
+
   <script>
+    const FONT_SANS = '"Cairo", "Tajawal", "Segoe UI", "Tahoma", sans-serif';
+
+    // Safe roundRect helper for older WebViews
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      if (typeof ctx.roundRect === 'function') {
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, r);
+        return;
+      }
+      const rad = Math.max(0, Math.min(r, w / 2, h / 2));
+      ctx.beginPath();
+      ctx.moveTo(x + rad, y);
+      ctx.lineTo(x + w - rad, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+      ctx.lineTo(x + w, y + h - rad);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+      ctx.lineTo(x + rad, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+      ctx.lineTo(x, y + rad);
+      ctx.quadraticCurveTo(x, y, x + rad, y);
+      ctx.closePath();
+    }
+
     // =========================================================================
     // GLOBAL APPLICATION STATE
     // =========================================================================
@@ -536,36 +1137,29 @@
       simTime: 0,
       lastFrameTime: performance.now(),
 
-      // Tab 1: Sine Wave & Dual Graphs
-      amp: 1.5,         // meters (0.5 to 3.0)
-      freq: 0.5,        // Hz (0.2 to 2.0)
-      speed: 3.0,       // m/s (1.0 to 6.0)
-      probeX: 3.0,      // meters along x-axis (0.5 to 11.5)
-      xMax: 12.0,       // total visible rope length in meters
+      amp: 1.5,
+      freq: 0.5,
+      speed: 3.0,
+      probeX: 3.0,
+      xMax: 12.0,
       isPulseMode: false,
       pulseStartTime: 0,
-      ytHistory: [],    // array of { t, y } for the y-t graph
+      ytHistory: [],
 
-      // Tab 2: Transverse vs Longitudinal
       t2Freq: 0.8,
       t2Amp: 1.0,
 
-      // Tab 3: Earthquake P & S Waves
-      eqDistance: 500,  // km (100 to 1000)
+      eqDistance: 500,
       eqActive: false,
-      eqElapsed: 0,     // simulated seconds since earthquake
+      eqElapsed: 0,
       eqPReached: false,
       eqSReached: false,
-      seismoHistory: [] // live seismograph trace at Helwan station
+      seismoHistory: []
     };
 
-    // Constants for Earthquake simulation
-    const VP_KM_S = 6.0; // P-wave speed in km/s
-    const VS_KM_S = 3.5; // S-wave speed in km/s
+    const VP_KM_S = 6.0;
+    const VS_KM_S = 3.5;
 
-    // =========================================================================
-    // DOM REFERENCES & EVENT LISTENERS
-    // =========================================================================
     const canvases = {
       yx: document.getElementById('canvas-yx'),
       yt: document.getElementById('canvas-yt'),
@@ -574,18 +1168,16 @@
       eq: document.getElementById('canvas-earthquake')
     };
 
-    // Toast notification helper (never uses alert)
+    // Toast notification helper
     let toastTimeout = null;
     function showToast(msg) {
       const box = document.getElementById('toast-box');
       const text = document.getElementById('toast-text');
       text.textContent = msg;
-      box.classList.remove('opacity-0', 'translate-y-4');
-      box.classList.add('opacity-100', 'translate-y-0');
+      box.classList.add('toast-visible');
       clearTimeout(toastTimeout);
       toastTimeout = setTimeout(() => {
-        box.classList.remove('opacity-100', 'translate-y-0');
-        box.classList.add('opacity-0', 'translate-y-4');
+        box.classList.remove('toast-visible');
       }, 2800);
     }
 
@@ -621,10 +1213,10 @@
       const txt = document.getElementById('slow-text');
       if (state.isSlowMo) {
         txt.textContent = 'حركة بطيئة: مفعّلة (0.25x)';
-        btn.classList.add('border-amber-400', 'text-amber-300');
+        btn.classList.add('slow-active');
       } else {
         txt.textContent = 'حركة بطيئة: إيقاف';
-        btn.classList.remove('border-amber-400', 'text-amber-300');
+        btn.classList.remove('slow-active');
       }
     }
 
@@ -636,7 +1228,7 @@
         : 'التسميات التوضيحية: مخفية';
     }
 
-    // Trigger Single Pulse (Experiment on a stretched rope)
+    // Trigger Single Pulse
     function triggerPulse() {
       state.isPulseMode = true;
       state.pulseStartTime = state.simTime;
@@ -676,7 +1268,6 @@
       state.probeX = parseFloat(e.target.value);
       document.getElementById('val-probe').textContent = `${state.probeX.toFixed(2)} m`;
       document.getElementById('badge-probe-x').textContent = `x = ${state.probeX.toFixed(2)} m`;
-      // Rebuild recent y-t history cleanly for the new probe position
       rebuildYtHistory();
     });
 
@@ -714,8 +1305,9 @@
       state.eqSReached = false;
       state.seismoHistory = [];
       if (!state.isPlaying) togglePlay();
-      document.getElementById('eq-status-badge').textContent = '🚨 انطلقت موجتا P و S من بؤرة الزلزال!';
-      document.getElementById('eq-status-badge').className = 'px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400 text-xs font-bold text-amber-300';
+      const badge = document.getElementById('eq-status-badge');
+      badge.textContent = '🚨 انطلقت موجتا P و S من بؤرة الزلزال!';
+      badge.className = 'status-badge status-launch';
       showToast(`زلزال على بُعد ${state.eqDistance} كم! راقب وصول موجة P قبل موجة S.`);
     }
 
@@ -733,14 +1325,12 @@
       document.getElementById('calc-E').textContent = `${relEnergy.toFixed(2)} J*`;
     }
 
-    // Evaluate vertical displacement y(x, t)
     function evaluateWaveY(x, t) {
       if (state.isPulseMode) {
         const dt = t - state.pulseStartTime;
         const pulseCenter = state.speed * dt;
-        const pulseWidth = 0.85; // spatial half-width in meters
+        const pulseWidth = 0.85;
         const dist = x - pulseCenter;
-        // Smooth Gaussian pulse
         return state.amp * Math.exp(-(dist * dist) / (2 * pulseWidth * pulseWidth));
       } else {
         const lambda = state.speed / state.freq;
@@ -752,7 +1342,7 @@
 
     function rebuildYtHistory() {
       state.ytHistory = [];
-      const windowSpan = 8.0; // seconds shown on y-t graph
+      const windowSpan = 8.0;
       const startT = Math.max(0, state.simTime - windowSpan);
       const step = 0.025;
       for (let t = startT; t <= state.simTime; t += step) {
@@ -781,7 +1371,7 @@
     window.addEventListener('resize', resizeAllCanvases);
 
     // =========================================================================
-    // DRAWING HELPERS (ARROWS, LABELS, GRIDS)
+    // DRAWING HELPERS
     // =========================================================================
     function drawDoubleArrow(ctx, x1, y1, x2, y2, color, label, labelOffset = { x: 0, y: -10 }) {
       ctx.save();
@@ -797,7 +1387,6 @@
       const angle = Math.atan2(y2 - y1, x2 - x1);
       const headLen = 8;
 
-      // Arrowhead at (x2, y2)
       ctx.beginPath();
       ctx.moveTo(x2, y2);
       ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
@@ -805,7 +1394,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // Arrowhead at (x1, y1)
       ctx.beginPath();
       ctx.moveTo(x1, y1);
       ctx.lineTo(x1 + headLen * Math.cos(angle - Math.PI / 6), y1 + headLen * Math.sin(angle - Math.PI / 6));
@@ -816,7 +1404,7 @@
       if (label) {
         const midX = (x1 + x2) / 2 + labelOffset.x;
         const midY = (y1 + y2) / 2 + labelOffset.y;
-        ctx.font = 'bold 12px Cairo, sans-serif';
+        ctx.font = `bold 12px ${FONT_SANS}`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
 
@@ -826,8 +1414,7 @@
         const boxH = 20;
 
         ctx.fillStyle = 'rgba(6, 10, 18, 0.88)';
-        ctx.beginPath();
-        ctx.roundRect(midX - boxW / 2, midY - boxH / 2, boxW, boxH, 6);
+        drawRoundedRect(ctx, midX - boxW / 2, midY - boxH / 2, boxW, boxH, 6);
         ctx.fill();
         ctx.strokeStyle = color;
         ctx.lineWidth = 1;
@@ -841,12 +1428,11 @@
 
     function drawTag(ctx, x, y, text, bgColor, textColor) {
       ctx.save();
-      ctx.font = 'bold 12px Cairo, sans-serif';
+      ctx.font = `bold 12px ${FONT_SANS}`;
       const w = ctx.measureText(text).width + 14;
       const h = 22;
       ctx.fillStyle = bgColor;
-      ctx.beginPath();
-      ctx.roundRect(x - w / 2, y - h / 2, w, h, 6);
+      drawRoundedRect(ctx, x - w / 2, y - h / 2, w, h, 6);
       ctx.fill();
       ctx.fillStyle = textColor;
       ctx.textAlign = 'center';
@@ -856,7 +1442,7 @@
     }
 
     // =========================================================================
-    // TAB 1 RENDERING: (y - x) AND (y - t) CANVASES
+    // TAB 1 RENDERING
     // =========================================================================
     function renderTab1() {
       renderCanvasYX();
@@ -866,6 +1452,7 @@
     function renderCanvasYX() {
       const canvas = canvases.yx;
       const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
       const W = rect.width;
       const H = rect.height;
       const ctx = canvas.getContext('2d');
@@ -880,11 +1467,10 @@
       const plotH = H - padTop - padBottom;
       const centerY = padTop + plotH / 2;
 
-      const maxAmpDisplay = 3.2; // meters
+      const maxAmpDisplay = 3.2;
       const scaleY = (plotH / 2) / maxAmpDisplay;
       const scaleX = plotW / state.xMax;
 
-      // 1. Subtle Grid Lines
       ctx.strokeStyle = 'rgba(51, 65, 85, 0.35)';
       ctx.lineWidth = 1;
       for (let xm = 0; xm <= state.xMax; xm += 1) {
@@ -894,9 +1480,8 @@
         ctx.lineTo(px, padTop + plotH);
         ctx.stroke();
 
-        // X-axis tick labels
         ctx.fillStyle = '#94a3b8';
-        ctx.font = '11px Cairo, sans-serif';
+        ctx.font = `11px ${FONT_SANS}`;
         ctx.textAlign = 'center';
         ctx.fillText(`${xm}m`, px, H - 10);
       }
@@ -909,20 +1494,18 @@
         ctx.stroke();
 
         ctx.fillStyle = '#94a3b8';
-        ctx.font = '11px Cairo, sans-serif';
+        ctx.font = `11px ${FONT_SANS}`;
         ctx.textAlign = 'right';
         ctx.fillText(`${ym}`, padLeft - 8, py + 4);
       }
 
-      // Axis Titles
       ctx.fillStyle = '#cbd5e1';
-      ctx.font = 'bold 11px Cairo, sans-serif';
+      ctx.font = `bold 11px ${FONT_SANS}`;
       ctx.textAlign = 'left';
       ctx.fillText('y [m]', 10, padTop - 10);
       ctx.textAlign = 'right';
       ctx.fillText('x [m]', W - 10, centerY - 8);
 
-      // 2. Equilibrium Line (خط الاتزان)
       ctx.save();
       ctx.strokeStyle = '#64748b';
       ctx.lineWidth = 1.5;
@@ -933,7 +1516,6 @@
       ctx.stroke();
       ctx.restore();
 
-      // 3. Continuous Glowing Sine Wave Curve
       ctx.save();
       ctx.strokeStyle = '#22d3ee';
       ctx.lineWidth = 3;
@@ -952,7 +1534,6 @@
       ctx.stroke();
       ctx.restore();
 
-      // 4. Discrete Rope Particles (Beads vibrating vertically only)
       const numBeads = 49;
       for (let i = 0; i < numBeads; i++) {
         const xm = (i / (numBeads - 1)) * state.xMax;
@@ -966,12 +1547,10 @@
         ctx.fill();
       }
 
-      // 5. Highlighted "Colored Ribbon" Particle at state.probeX
       const probePx = padLeft + state.probeX * scaleX;
       const probeYm = evaluateWaveY(state.probeX, state.simTime);
       const probePy = centerY - probeYm * scaleY;
 
-      // Vertical dashed track showing it ONLY moves up and down
       ctx.save();
       ctx.strokeStyle = 'rgba(251, 191, 36, 0.65)';
       ctx.lineWidth = 1.8;
@@ -982,7 +1561,6 @@
       ctx.stroke();
       ctx.restore();
 
-      // Glowing Ribbon Bead
       ctx.save();
       ctx.beginPath();
       ctx.arc(probePx, probePy, 8.5, 0, Math.PI * 2);
@@ -995,7 +1573,6 @@
       ctx.stroke();
       ctx.restore();
 
-      // 6. Educational Annotations (Crest, Trough, Equilibrium, Amplitude A, Wavelength λ)
       if (state.showLabels) {
         drawTag(ctx, padLeft + 52, centerY - 14, 'خط الاتزان', 'rgba(30, 41, 59, 0.9)', '#cbd5e1');
 
@@ -1004,7 +1581,6 @@
           const k = (2 * Math.PI) / lambda;
           const omega = 2 * Math.PI * state.freq;
 
-          // Find first visible crest: omega*t - k*x = pi/2 => x = (omega*t - pi/2)/k
           let firstCrestX = (omega * state.simTime - Math.PI / 2) / k;
           while (firstCrestX < 0.3) firstCrestX += lambda;
           while (firstCrestX - lambda >= 0.3) firstCrestX -= lambda;
@@ -1014,7 +1590,6 @@
 
           if (firstCrestX <= state.xMax - 0.3) {
             drawTag(ctx, crestPx1, crestPy - 18, 'قمة', 'rgba(34, 211, 238, 0.2)', '#67e8f9');
-            // Amplitude A arrow from equilibrium to crest
             drawDoubleArrow(
               ctx,
               crestPx1,
@@ -1027,7 +1602,6 @@
             );
           }
 
-          // Second crest for Wavelength λ
           const secondCrestX = firstCrestX + lambda;
           if (secondCrestX <= state.xMax - 0.2) {
             const crestPx2 = padLeft + secondCrestX * scaleX;
@@ -1044,7 +1618,6 @@
             );
           }
 
-          // First visible trough: omega*t - k*x = 3*pi/2
           let firstTroughX = (omega * state.simTime - (3 * Math.PI) / 2) / k;
           while (firstTroughX < 0.3) firstTroughX += lambda;
           while (firstTroughX - lambda >= 0.3) firstTroughX -= lambda;
@@ -1061,6 +1634,7 @@
     function renderCanvasYT() {
       const canvas = canvases.yt;
       const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
       const W = rect.width;
       const H = rect.height;
       const ctx = canvas.getContext('2d');
@@ -1077,13 +1651,12 @@
 
       const maxAmpDisplay = 3.2;
       const scaleY = (plotH / 2) / maxAmpDisplay;
-      const timeWindow = 8.0; // seconds visible
+      const timeWindow = 8.0;
       const scaleT = plotW / timeWindow;
 
       const tMax = Math.max(timeWindow, state.simTime);
       const tMin = tMax - timeWindow;
 
-      // 1. Grid Lines
       ctx.strokeStyle = 'rgba(51, 65, 85, 0.35)';
       ctx.lineWidth = 1;
       const firstSec = Math.ceil(tMin);
@@ -1095,7 +1668,7 @@
         ctx.stroke();
 
         ctx.fillStyle = '#94a3b8';
-        ctx.font = '11px Cairo, sans-serif';
+        ctx.font = `11px ${FONT_SANS}`;
         ctx.textAlign = 'center';
         ctx.fillText(`${ts}s`, px, H - 10);
       }
@@ -1108,20 +1681,18 @@
         ctx.stroke();
 
         ctx.fillStyle = '#94a3b8';
-        ctx.font = '11px Cairo, sans-serif';
+        ctx.font = `11px ${FONT_SANS}`;
         ctx.textAlign = 'right';
         ctx.fillText(`${ym}`, padLeft - 8, py + 4);
       }
 
-      // Axis Titles
       ctx.fillStyle = '#cbd5e1';
-      ctx.font = 'bold 11px Cairo, sans-serif';
+      ctx.font = `bold 11px ${FONT_SANS}`;
       ctx.textAlign = 'left';
       ctx.fillText('y [m]', 10, padTop - 10);
       ctx.textAlign = 'right';
       ctx.fillText('t [s]', W - 10, centerY - 8);
 
-      // 2. Equilibrium Line
       ctx.save();
       ctx.strokeStyle = '#64748b';
       ctx.lineWidth = 1.5;
@@ -1132,7 +1703,6 @@
       ctx.stroke();
       ctx.restore();
 
-      // 3. Plot Recorded Time-History of the Colored Ribbon
       if (state.ytHistory.length > 1) {
         ctx.save();
         ctx.strokeStyle = '#fbbf24';
@@ -1157,7 +1727,6 @@
         ctx.restore();
       }
 
-      // Current Tip Dot on (y - t)
       const curPx = padLeft + (state.simTime - tMin) * scaleT;
       const curY = evaluateWaveY(state.probeX, state.simTime);
       const curPy = centerY - curY * scaleY;
@@ -1174,16 +1743,13 @@
       ctx.stroke();
       ctx.restore();
 
-      // 4. Period (T) Double Arrow between two consecutive crests on (y - t)
       if (state.showLabels && !state.isPulseMode) {
         const T = 1 / state.freq;
         const omega = 2 * Math.PI * state.freq;
         const lambda = state.speed / state.freq;
         const k = (2 * Math.PI) / lambda;
 
-        // Crest condition: omega * t - k * probeX = pi/2 + 2*pi*n
         const baseCrestT = (Math.PI / 2 + k * state.probeX) / omega;
-        // Find two consecutive crests inside [tMin, state.simTime]
         let t2 = baseCrestT;
         while (t2 > state.simTime) t2 -= T;
         while (t2 + T <= state.simTime) t2 += T;
@@ -1209,7 +1775,7 @@
     }
 
     // =========================================================================
-    // TAB 2 RENDERING: TRANSVERSE VS LONGITUDINAL WAVES
+    // TAB 2 RENDERING
     // =========================================================================
     function renderTab2() {
       renderTransverseCanvas();
@@ -1219,6 +1785,7 @@
     function renderTransverseCanvas() {
       const canvas = canvases.trans;
       const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
       const W = rect.width;
       const H = rect.height;
       const ctx = canvas.getContext('2d');
@@ -1228,14 +1795,12 @@
       const plotW = W - padX * 2;
       const centerY = H / 2 + 8;
       const ampPx = state.t2Amp * (H * 0.24);
-      const lambdaPx = plotW / 2.5; // 2.5 wavelengths visible
+      const lambdaPx = plotW / 2.5;
       const k = (2 * Math.PI) / lambdaPx;
       const omega = 2 * Math.PI * state.t2Freq;
 
-      // Propagation arrow at top
       drawDoubleArrow(ctx, W * 0.35, 22, W * 0.65, 22, '#22d3ee', 'اتجاه انتشار الموجة', { x: 0, y: -12 });
 
-      // Equilibrium line
       ctx.save();
       ctx.strokeStyle = 'rgba(100, 116, 139, 0.5)';
       ctx.setLineDash([5, 5]);
@@ -1245,7 +1810,6 @@
       ctx.stroke();
       ctx.restore();
 
-      // Continuous rope line
       ctx.save();
       ctx.strokeStyle = 'rgba(34, 211, 238, 0.55)';
       ctx.lineWidth = 3;
@@ -1260,14 +1824,12 @@
       ctx.stroke();
       ctx.restore();
 
-      // Beads + Highlighted Red Particle at index 14
       const highlightIdx = 14;
       for (let i = 0; i < count; i++) {
         const px = padX + (i / (count - 1)) * plotW;
         const py = centerY - ampPx * Math.sin(omega * state.simTime - k * (px - padX));
 
         if (i === highlightIdx) {
-          // Vertical oscillation guide
           ctx.save();
           ctx.strokeStyle = 'rgba(251, 113, 133, 0.7)';
           ctx.lineWidth = 2;
@@ -1278,7 +1840,6 @@
           ctx.stroke();
           ctx.restore();
 
-          // Red particle
           ctx.save();
           ctx.beginPath();
           ctx.arc(px, py, 8.5, 0, Math.PI * 2);
@@ -1298,7 +1859,6 @@
         }
       }
 
-      // Wavelength λ indicator between two crests
       let firstCrestX = padX + ((omega * state.simTime - Math.PI / 2) / k);
       while (firstCrestX < padX + 20) firstCrestX += lambdaPx;
       while (firstCrestX - lambdaPx >= padX + 20) firstCrestX -= lambdaPx;
@@ -1320,6 +1880,7 @@
     function renderLongitudinalCanvas() {
       const canvas = canvases.long;
       const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
       const W = rect.width;
       const H = rect.height;
       const ctx = canvas.getContext('2d');
@@ -1335,7 +1896,6 @@
       const omega = 2 * Math.PI * state.t2Freq;
       const maxDx = state.t2Amp * 20;
 
-      // 1. Slinky Spring Coils (Top Half)
       const numCoils = 75;
       const coilRadius = 24;
       ctx.save();
@@ -1355,9 +1915,6 @@
       ctx.stroke();
       ctx.restore();
 
-      // Compression & Rarefaction Labels
-      // Compression occurs where d(dx)/dx < 0 (maximum negative slope of displacement)
-      // Since dx = A sin(wt - kx), d(dx)/dx = -A k cos(wt - kx), most negative when wt - kx = 0 (mod 2pi)
       let compX = padX + (omega * state.simTime) / k;
       while (compX < padX + 30) compX += lambdaPx;
       while (compX - lambdaPx >= padX + 30) compX -= lambdaPx;
@@ -1383,7 +1940,6 @@
         );
       }
 
-      // 2. Air Molecules Row (Bottom Half) with Highlighted Red Particle
       const numParticles = 42;
       const highlightIdx = 14;
       for (let i = 0; i < numParticles; i++) {
@@ -1392,7 +1948,6 @@
         const px = eqX + dx;
 
         if (i === highlightIdx) {
-          // Horizontal oscillation range bar
           ctx.save();
           ctx.strokeStyle = 'rgba(251, 113, 133, 0.8)';
           ctx.lineWidth = 2.5;
@@ -1402,7 +1957,6 @@
           ctx.stroke();
           ctx.restore();
 
-          // Red particle
           ctx.save();
           ctx.beginPath();
           ctx.arc(px, particlesY, 8.5, 0, Math.PI * 2);
@@ -1424,11 +1978,12 @@
     }
 
     // =========================================================================
-    // TAB 3 RENDERING: EARTHQUAKE P-WAVES & S-WAVES (HELWAN STATION)
+    // TAB 3 RENDERING
     // =========================================================================
     function renderTab3() {
       const canvas = canvases.eq;
       const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
       const W = rect.width;
       const H = rect.height;
       const ctx = canvas.getContext('2d');
@@ -1441,7 +1996,6 @@
       const stationY = groundY;
       const spanPx = stationX - focusX;
 
-      // Sky & Underground Layers
       const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
       skyGrad.addColorStop(0, '#070d19');
       skyGrad.addColorStop(1, '#111c33');
@@ -1455,7 +2009,6 @@
       ctx.fillStyle = earthGrad;
       ctx.fillRect(0, groundY, W, H - groundY);
 
-      // Ground Surface Line
       ctx.strokeStyle = '#65a30d';
       ctx.lineWidth = 3;
       ctx.beginPath();
@@ -1463,7 +2016,6 @@
       ctx.lineTo(W, groundY);
       ctx.stroke();
 
-      // Distance scale arrow
       drawDoubleArrow(
         ctx,
         focusX,
@@ -1475,7 +2027,6 @@
         { x: 0, y: -14 }
       );
 
-      // Earthquake Focus (بؤرة الزلزال)
       ctx.save();
       ctx.beginPath();
       ctx.arc(focusX, focusY, 12, 0, Math.PI * 2);
@@ -1486,8 +2037,6 @@
       ctx.restore();
       drawTag(ctx, focusX, focusY + 26, 'بؤرة الزلزال', 'rgba(249, 115, 22, 0.25)', '#fdba74');
 
-      // Helwan Observatory Station (محطة الرصد بحلوان)
-      // Shake station slightly when waves arrive!
       let stationShakeX = 0;
       let stationShakeY = 0;
       if (state.eqActive) {
@@ -1503,13 +2052,11 @@
 
       ctx.save();
       ctx.translate(stationX + stationShakeX, stationY + stationShakeY);
-      // Station building
       ctx.fillStyle = '#334155';
       ctx.fillRect(-22, -26, 44, 26);
       ctx.strokeStyle = '#94a3b8';
       ctx.lineWidth = 1.5;
       ctx.strokeRect(-22, -26, 44, 26);
-      // Radar dish
       ctx.beginPath();
       ctx.arc(0, -34, 12, Math.PI * 0.15, Math.PI * 0.85);
       ctx.strokeStyle = '#38bdf8';
@@ -1523,7 +2070,6 @@
 
       drawTag(ctx, stationX, stationY - 58, '📡 محطة الرصد بحلوان', 'rgba(15, 23, 42, 0.9)', '#e2e8f0');
 
-      // Propagating P and S Wavefronts
       if (state.eqActive) {
         const distP = state.eqElapsed * VP_KM_S;
         const distS = state.eqElapsed * VS_KM_S;
@@ -1534,7 +2080,6 @@
         const radiusP = fracP * spanPx;
         const radiusS = fracS * spanPx;
 
-        // Draw P-wave concentric arcs (Emerald)
         ctx.save();
         for (let rOff = 0; rOff < 3; rOff++) {
           const r = radiusP - rOff * 12;
@@ -1548,7 +2093,6 @@
         }
         ctx.restore();
 
-        // Draw S-wave concentric arcs (Rose)
         ctx.save();
         for (let rOff = 0; rOff < 3; rOff++) {
           const r = radiusS - rOff * 14;
@@ -1562,7 +2106,6 @@
         }
         ctx.restore();
 
-        // Labels on leading edges
         if (fracP < 1.0) {
           drawTag(ctx, focusX + radiusP, focusY - 12, 'P', 'rgba(16, 185, 129, 0.9)', '#022c22');
         }
@@ -1571,7 +2114,6 @@
         }
       }
 
-      // Live Seismograph Strip at Bottom of Canvas
       const seismoTop = H - 72;
       const seismoH = 56;
       const seismoCenterY = seismoTop + seismoH / 2;
@@ -1583,7 +2125,7 @@
       ctx.strokeRect(20, seismoTop, W - 40, seismoH);
 
       ctx.fillStyle = '#94a3b8';
-      ctx.font = 'bold 11px Cairo, sans-serif';
+      ctx.font = `bold 11px ${FONT_SANS}`;
       ctx.textAlign = 'right';
       ctx.fillText('سجل السيزموجراف الحي (محطة حلوان)', W - 28, seismoTop + 14);
 
@@ -1617,30 +2159,27 @@
       if (state.isPlaying) {
         state.simTime += dt;
 
-        // Record y-t point for Tab 1
         state.ytHistory.push({
           t: state.simTime,
           y: evaluateWaveY(state.probeX, state.simTime)
         });
-        // Keep last 10 seconds in memory
         while (state.ytHistory.length > 0 && state.ytHistory[0].t < state.simTime - 10) {
           state.ytHistory.shift();
         }
 
-        // Advance Earthquake Simulation (accelerated time: 1 real sec = 18 sim sec)
         if (state.eqActive) {
           state.eqElapsed += dt * 18;
           const distP = state.eqElapsed * VP_KM_S;
           const distS = state.eqElapsed * VS_KM_S;
 
-          let seismoAmp = (Math.random() - 0.5) * 1.2; // background micro-noise
+          let seismoAmp = (Math.random() - 0.5) * 1.2;
 
           if (distP >= state.eqDistance) {
             if (!state.eqPReached) {
               state.eqPReached = true;
               const badge = document.getElementById('eq-status-badge');
-              badge.textContent = `⚠️ وصلت موجات P الأولية! بدأت فترة التحذير قبل وصول S...`;
-              badge.className = 'px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400 text-xs font-bold text-emerald-300';
+              badge.textContent = '⚠️ وصلت موجات P الأولية! بدأت فترة التحذير قبل وصول S...';
+              badge.className = 'status-badge status-p';
             }
             const ageP = distP - state.eqDistance;
             if (ageP < 180) {
@@ -1654,7 +2193,7 @@
               const dtWarn = (state.eqDistance / VS_KM_S) - (state.eqDistance / VP_KM_S);
               const badge = document.getElementById('eq-status-badge');
               badge.textContent = `🚨 وصلت موجات S المدمرة! (فترة التحذير كانت ${dtWarn.toFixed(1)} ثانية)`;
-              badge.className = 'px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400 text-xs font-bold text-rose-300';
+              badge.className = 'status-badge status-s';
             }
             const ageS = distS - state.eqDistance;
             if (ageS < 260) {
@@ -1667,7 +2206,6 @@
         }
       }
 
-      // Render active tab
       if (state.activeTab === 1) renderTab1();
       else if (state.activeTab === 2) renderTab2();
       else if (state.activeTab === 3) renderTab3();
@@ -1675,15 +2213,19 @@
       requestAnimationFrame(animate);
     }
 
-    // =========================================================================
-    // INITIALIZATION ON WINDOW LOAD
-    // =========================================================================
-    window.onload = function () {
+    function init() {
       resizeAllCanvases();
       updatePhysicsReadouts();
       updateEarthquakeMetrics();
       requestAnimationFrame(animate);
-    };
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+    window.addEventListener('load', resizeAllCanvases);
   </script>
 </body>
 </html>

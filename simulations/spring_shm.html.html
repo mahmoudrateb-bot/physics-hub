@@ -3,347 +3,969 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#070b14">
     <title>محاكاة الحركة التوافقية البسيطة — الملف الزنبركي الأفقي</title>
-    <!-- استدعاء Tailwind CSS للتصميم المتجاوب والحديث -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- استدعاء خط Cairo و Tajawal للغة العربية الواضحة والجميلة -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-    
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Cairo', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
-                    },
-                    colors: {
-                        slate: {
-                            850: '#151e2e',
-                            950: '#0a0f1a'
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-
     <style>
+        :root {
+            --bg-dark: #070b14;
+            --bg-canvas: #060a12;
+            --panel-bg: rgba(15, 23, 42, 0.88);
+            --panel-subtle: rgba(15, 23, 42, 0.55);
+            --card-bg: #0f172a;
+            --border-color: rgba(51, 65, 85, 0.72);
+            --border-soft: #1e293b;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --text-dim: #64748b;
+
+            --cyan: #22d3ee;
+            --blue: #38bdf8;
+            --blue-deep: #2563eb;
+            --indigo: #818cf8;
+            --purple: #a78bfa;
+            --emerald: #34d399;
+            --rose: #fb7185;
+            --amber: #fbbf24;
+
+            --font-sans: 'Cairo', 'Tajawal', 'Segoe UI', 'Tahoma', 'Noto Sans Arabic', system-ui, -apple-system, sans-serif;
+            --font-mono: 'JetBrains Mono', 'Cascadia Code', 'Consolas', 'Courier New', monospace;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
         body {
-            font-family: 'Cairo', sans-serif;
-            background-color: #f1f5f9;
-            color: #0f172a;
+            font-family: var(--font-sans);
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
             overflow-x: hidden;
+            line-height: 1.5;
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(34, 211, 238, 0.065) 0%, transparent 45%),
+                radial-gradient(circle at 85% 80%, rgba(251, 191, 36, 0.045) 0%, transparent 45%),
+                radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.025) 0%, transparent 60%);
         }
 
-        /* تنسيق أشرطة التمرير (Sliders) */
-        input[type="range"] {
-            -webkit-appearance: none;
-            appearance: none;
-            height: 8px;
-            border-radius: 999px;
-            background: #cbd5e1;
-            outline: none;
-            transition: background 0.2s;
-        }
-        input[type="range"]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 20px;
-            height: 20px;
-            border-radius: 50%;
-            background: #2563eb;
-            cursor: pointer;
-            border: 3px solid #ffffff;
-            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.4);
-            transition: transform 0.15s ease, background-color 0.15s ease;
-        }
-        input[type="range"]::-webkit-slider-thumb:hover {
-            transform: scale(1.15);
-            background: #1d4ed8;
-        }
-        input[type="range"]::-moz-range-thumb {
-            width: 20px;
-            height: 20px;
-            border-radius: 50%;
-            background: #2563eb;
-            cursor: pointer;
-            border: 3px solid #ffffff;
-            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.4);
+        .hidden {
+            display: none !important;
         }
 
-        /* مؤشر السحب على الكانفاس */
-        .canvas-grab {
-            cursor: grab;
-        }
-        .canvas-grabbing {
-            cursor: grabbing;
-        }
-
-        /* تنسيق المعادلات الرياضية */
         .math-ltr {
             direction: ltr;
             display: inline-block;
-            font-family: 'JetBrains Mono', monospace;
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+            unicode-bidi: isolate;
+        }
+
+        /* Header */
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: rgba(10, 15, 28, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-soft);
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+        }
+
+        .header-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0.85rem 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .brand-group {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+        }
+
+        .brand-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 0.8rem;
+            background: linear-gradient(135deg, rgba(34, 211, 238, 0.2), rgba(37, 99, 235, 0.28));
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 0 18px rgba(34, 211, 238, 0.16);
+        }
+
+        .brand-icon svg {
+            width: 26px;
+            height: 26px;
+            color: var(--cyan);
+        }
+
+        .brand-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: -0.01em;
+            line-height: 1.3;
+        }
+
+        .brand-subtitle {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 0.1rem;
+        }
+
+        .hint-pill {
+            display: none;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(30, 41, 59, 0.75);
+            border: 1px solid rgba(51, 65, 85, 0.85);
+            padding: 0.4rem 0.9rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            color: #cbd5e1;
+        }
+
+        .hint-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--emerald);
+            box-shadow: 0 0 10px var(--emerald);
+            animation: pulseDot 2s infinite;
+            flex-shrink: 0;
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(0.85); }
+        }
+
+        /* Main container */
+        .main-content {
+            flex: 1;
+            max-width: 1280px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 1.15rem 0.85rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        /* Panels */
+        .glass-panel {
+            background: var(--panel-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.65);
+        }
+
+        .sim-section {
+            overflow: hidden;
+        }
+
+        /* Toolbar */
+        .sim-toolbar {
+            background: rgba(15, 23, 42, 0.95);
+            border-bottom: 1px solid var(--border-soft);
+            padding: 0.75rem 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn {
+            font-family: var(--font-sans);
+            font-size: 0.84rem;
+            font-weight: 700;
+            padding: 0.5rem 0.9rem;
+            border-radius: 0.72rem;
+            border: 1px solid var(--border-color);
+            background: #1e293b;
+            color: #e2e8f0;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.42rem;
+            transition: transform 0.12s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+            user-select: none;
+        }
+
+        .btn:hover {
+            background: #273449;
+            border-color: #475569;
+            color: #ffffff;
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        .btn svg {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #06b6d4, #2563eb);
+            border-color: rgba(34, 211, 238, 0.5);
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(6, 182, 212, 0.25);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #22d3ee, #3b82f6);
+            box-shadow: 0 6px 18px rgba(34, 211, 238, 0.35);
+        }
+
+        .btn-primary.is-paused {
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-color: rgba(52, 211, 153, 0.55);
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.28);
+        }
+
+        .btn-primary.is-paused:hover {
+            background: linear-gradient(135deg, #34d399, #10b981);
+        }
+
+        .btn-step svg {
+            color: var(--cyan);
+        }
+
+        .btn-slow svg {
+            color: var(--amber);
+        }
+
+        .btn-slow.slow-active {
+            background: rgba(251, 191, 36, 0.16);
+            border-color: var(--amber);
+            color: #fde68a;
+            box-shadow: 0 0 14px rgba(251, 191, 36, 0.2);
+        }
+
+        .btn-reset:hover {
+            background: rgba(244, 63, 94, 0.16);
+            border-color: rgba(251, 113, 133, 0.6);
+            color: #fda4af;
+        }
+
+        /* Vector / Graph Toggle Boxes */
+        .checkbox-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.75rem;
+            background: rgba(6, 10, 18, 0.75);
+            border: 1px solid var(--border-soft);
+            padding: 0.42rem 0.85rem;
+            border-radius: 0.75rem;
+        }
+
+        .checkbox-bar-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .chk-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.38rem;
+            cursor: pointer;
+            user-select: none;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        .chk-item input[type="checkbox"] {
+            width: 15px;
+            height: 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            accent-color: var(--cyan);
+        }
+
+        .chk-blue { color: var(--blue); }
+        .chk-blue input { accent-color: #38bdf8; }
+        .chk-emerald { color: var(--emerald); }
+        .chk-emerald input { accent-color: #34d399; }
+        .chk-rose { color: var(--rose); }
+        .chk-rose input { accent-color: #fb7185; }
+
+        /* Canvas Wrappers */
+        .sim-canvas-wrap {
+            position: relative;
+            width: 100%;
+            background: var(--bg-canvas);
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.85);
+            user-select: none;
+        }
+
+        #simCanvas {
+            width: 100%;
+            height: 275px;
+            display: block;
+            touch-action: none;
+        }
+
+        .canvas-grab { cursor: grab; }
+        .canvas-grabbing { cursor: grabbing; }
+
+        .drag-badge {
+            position: absolute;
+            top: 0.75rem;
+            left: 0.75rem;
+            background: rgba(245, 158, 11, 0.92);
+            color: #0b0f19;
+            font-size: 0.75rem;
+            font-weight: 800;
+            padding: 0.32rem 0.8rem;
+            border-radius: 999px;
+            box-shadow: 0 4px 16px rgba(245, 158, 11, 0.35);
+        }
+
+        /* Grids */
+        .grid-12 {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.25rem;
+        }
+
+        .panel-pad {
+            padding: 1.15rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            border-bottom: 1px solid var(--border-soft);
+            padding-bottom: 0.7rem;
+            margin-bottom: 0.95rem;
+        }
+
+        .panel-title {
+            font-size: 1rem;
+            font-weight: 800;
+            color: #f8fafc;
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+        }
+
+        .title-accent {
+            width: 8px;
+            height: 22px;
+            border-radius: 999px;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        .accent-blue { background: var(--blue); box-shadow: 0 0 10px rgba(56, 189, 248, 0.6); }
+        .accent-emerald { background: var(--emerald); box-shadow: 0 0 10px rgba(52, 211, 153, 0.6); }
+        .accent-amber { background: var(--amber); box-shadow: 0 0 10px rgba(251, 191, 36, 0.6); }
+        .accent-purple { background: var(--purple); box-shadow: 0 0 10px rgba(167, 139, 250, 0.6); }
+
+        .panel-note {
+            font-size: 0.74rem;
+            color: var(--text-dim);
+            font-weight: 600;
+        }
+
+        /* Sliders */
+        .sliders-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+        }
+
+        .slider-card {
+            background: rgba(6, 10, 18, 0.62);
+            border: 1px solid var(--border-soft);
+            border-radius: 0.8rem;
+            padding: 0.75rem 0.85rem;
+        }
+
+        .slider-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .slider-label {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #e2e8f0;
+        }
+
+        .val-badge {
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 0.22rem 0.6rem;
+            border-radius: 0.5rem;
+            border: 1px solid transparent;
+        }
+
+        .badge-blue { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.35); }
+        .badge-indigo { background: rgba(129, 140, 248, 0.14); color: #c7d2fe; border-color: rgba(129, 140, 248, 0.35); }
+        .badge-emerald { background: rgba(52, 211, 153, 0.14); color: #6ee7b7; border-color: rgba(52, 211, 153, 0.35); }
+        .badge-amber { background: rgba(251, 191, 36, 0.14); color: #fde68a; border-color: rgba(251, 191, 36, 0.35); }
+
+        .slider-bounds {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.69rem;
+            color: var(--text-dim);
+            margin-top: 0.3rem;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 8px;
+            border-radius: 999px;
+            background: #1e293b;
+            border: 1px solid #334155;
+            outline: none;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 19px;
+            height: 19px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0b1220;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.75);
+            cursor: pointer;
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.14);
+            background: #7dd3fc;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 19px;
+            height: 19px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 2px solid #0b1220;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.75);
+            cursor: pointer;
+        }
+
+        input[type="range"].thumb-indigo::-webkit-slider-thumb { background: #818cf8; box-shadow: 0 0 12px rgba(129, 140, 248, 0.75); }
+        input[type="range"].thumb-indigo::-moz-range-thumb { background: #818cf8; box-shadow: 0 0 12px rgba(129, 140, 248, 0.75); }
+
+        input[type="range"].thumb-emerald::-webkit-slider-thumb { background: #34d399; box-shadow: 0 0 12px rgba(52, 211, 153, 0.75); }
+        input[type="range"].thumb-emerald::-moz-range-thumb { background: #34d399; box-shadow: 0 0 12px rgba(52, 211, 153, 0.75); }
+
+        input[type="range"].thumb-amber::-webkit-slider-thumb { background: #fbbf24; box-shadow: 0 0 12px rgba(251, 191, 36, 0.75); }
+        input[type="range"].thumb-amber::-moz-range-thumb { background: #fbbf24; box-shadow: 0 0 12px rgba(251, 191, 36, 0.75); }
+
+        /* Time Badge */
+        .time-badge {
+            font-size: 0.76rem;
+            font-weight: 700;
+            background: #060a12;
+            border: 1px solid #1e293b;
+            color: #cbd5e1;
+            padding: 0.3rem 0.75rem;
+            border-radius: 0.55rem;
+        }
+
+        .time-badge span {
+            color: var(--cyan);
+        }
+
+        /* Readouts Grid */
+        .readouts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.7rem;
+            margin-bottom: 1rem;
+        }
+
+        .readout-card {
+            border-radius: 0.8rem;
+            padding: 0.72rem 0.6rem;
+            text-align: center;
+            border: 1px solid transparent;
+        }
+
+        .readout-card .r-label {
+            font-size: 0.74rem;
+            font-weight: 700;
+            margin-bottom: 0.2rem;
+        }
+
+        .readout-card .r-val {
+            font-size: 1.05rem;
+            font-weight: 800;
+        }
+
+        .rc-blue { background: rgba(56, 189, 248, 0.1); border-color: rgba(56, 189, 248, 0.3); }
+        .rc-blue .r-label { color: #7dd3fc; }
+        .rc-blue .r-val { color: #e0f2fe; }
+
+        .rc-emerald { background: rgba(52, 211, 153, 0.1); border-color: rgba(52, 211, 153, 0.3); }
+        .rc-emerald .r-label { color: #6ee7b7; }
+        .rc-emerald .r-val { color: #d1fae5; }
+
+        .rc-rose { background: rgba(251, 113, 133, 0.1); border-color: rgba(251, 113, 133, 0.3); }
+        .rc-rose .r-label { color: #fda4af; }
+        .rc-rose .r-val { color: #ffe4e6; }
+
+        .rc-purple { background: rgba(167, 139, 250, 0.1); border-color: rgba(167, 139, 250, 0.3); }
+        .rc-purple .r-label { color: #ddd6fe; }
+        .rc-purple .r-val { color: #f3e8ff; }
+
+        /* Constants Box */
+        .constants-box {
+            background: rgba(6, 10, 18, 0.65);
+            border: 1px solid var(--border-soft);
+            border-radius: 0.85rem;
+            padding: 0.85rem;
+            margin-bottom: 1rem;
+        }
+
+        .constants-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 0.65rem;
+        }
+
+        .constants-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.6rem;
+            text-align: center;
+        }
+
+        .const-item {
+            background: #0f172a;
+            border: 1px solid #1e293b;
+            border-radius: 0.6rem;
+            padding: 0.5rem 0.35rem;
+        }
+
+        .const-item .c-label {
+            font-size: 0.68rem;
+            color: var(--text-muted);
+        }
+
+        .const-item .c-val {
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: #f1f5f9;
+            margin-top: 0.18rem;
+        }
+
+        .c-val.v-emerald { color: var(--emerald); }
+        .c-val.v-rose { color: var(--rose); }
+        .span-full-mobile { grid-column: span 2; }
+
+        /* Formulas Box */
+        .formulas-box {
+            background: linear-gradient(135deg, rgba(14, 23, 42, 0.95), rgba(8, 13, 25, 0.98));
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-radius: 0.85rem;
+            padding: 0.85rem;
+            margin-top: auto;
+        }
+
+        .formulas-title {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: #7dd3fc;
+            margin-bottom: 0.55rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .formulas-title svg {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+        }
+
+        .formulas-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.5rem;
+            font-size: 0.75rem;
+        }
+
+        .formula-pill {
+            background: rgba(30, 41, 59, 0.55);
+            border: 1px solid rgba(51, 65, 85, 0.6);
+            border-radius: 0.6rem;
+            padding: 0.48rem 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.4rem;
+        }
+
+        .formula-pill .f-name { color: #cbd5e1; }
+        .f-amber { color: var(--amber); font-weight: 700; }
+        .f-blue { color: #7dd3fc; font-weight: 700; }
+        .f-emerald { color: var(--emerald); font-weight: 700; }
+
+        /* Energy & Graph Canvas Boxes */
+        .chart-desc {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 0.75rem;
+        }
+
+        .chart-canvas-wrap {
+            flex: 1;
+            position: relative;
+            min-height: 235px;
+            background: var(--bg-canvas);
+            border: 1px solid var(--border-soft);
+            border-radius: 0.85rem;
+            overflow: hidden;
+            box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.8);
+        }
+
+        .chart-canvas-wrap canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .energy-badge {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #ddd6fe;
+            background: rgba(167, 139, 250, 0.14);
+            border: 1px solid rgba(167, 139, 250, 0.35);
+            padding: 0.22rem 0.6rem;
+            border-radius: 0.5rem;
+        }
+
+        /* Footer */
+        .site-footer {
+            background: rgba(10, 15, 28, 0.9);
+            border-top: 1px solid var(--border-soft);
+            padding: 0.75rem 1rem;
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            margin-top: 0.5rem;
+        }
+
+        /* Responsive Breakpoints */
+        @media (min-width: 640px) {
+            .main-content { padding: 1.25rem 1.35rem; }
+            .brand-title { font-size: 1.32rem; }
+            .brand-subtitle { font-size: 0.84rem; }
+            #simCanvas { height: 315px; }
+            .readouts-grid { grid-template-columns: repeat(4, 1fr); }
+            .readout-card .r-val { font-size: 1.12rem; }
+            .constants-grid { grid-template-columns: repeat(5, 1fr); }
+            .span-full-mobile { grid-column: auto; }
+            .formulas-grid { grid-template-columns: repeat(3, 1fr); }
+            .chart-canvas-wrap { min-height: 250px; }
+        }
+
+        @media (min-width: 768px) {
+            .hint-pill { display: flex; }
+        }
+
+        @media (min-width: 1024px) {
+            .grid-12 {
+                grid-template-columns: repeat(12, 1fr);
+            }
+            .col-span-5 { grid-column: span 5; }
+            .col-span-7 { grid-column: span 7; }
+            .col-span-4 { grid-column: span 4; }
+            .col-span-8 { grid-column: span 8; }
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body>
 
     <!-- الشريط العلوي (Header) -->
-    <header class="bg-gradient-to-l from-slate-900 via-blue-950 to-slate-900 text-white shadow-lg border-b border-blue-800/40">
-        <div class="max-w-7xl mx-auto px-4 py-3.5 sm:px-6 flex flex-wrap items-center justify-between gap-4">
-            <div class="flex items-center gap-3">
-                <div class="bg-blue-600/20 border border-blue-400/30 p-2.5 rounded-xl flex items-center justify-center">
-                    <!-- أيقونة زنبرك SVG -->
-                    <svg class="w-7 h-7 text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <header class="site-header">
+        <div class="header-inner">
+            <div class="brand-group">
+                <div class="brand-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M2 12h3l2-6 3 12 3-12 3 12 2-6h4"/>
                     </svg>
                 </div>
                 <div>
-                    <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight text-white">
-                        محاكاة الحركة التوافقية البسيطة — الملف الزنبركي الأفقي
-                    </h1>
-                    <p class="text-xs sm:text-sm text-blue-200/80">
-                        مختبر الفيزياء التفاعلي لدراسة الإزاحة، السرعة، العجلة، وتحولات الطاقة الميكانيكية
-                    </p>
+                    <h1 class="brand-title">محاكاة الحركة التوافقية البسيطة — الملف الزنبركي الأفقي</h1>
+                    <p class="brand-subtitle">مختبر الفيزياء التفاعلي لدراسة الإزاحة، السرعة، العجلة، وتحولات الطاقة الميكانيكية</p>
                 </div>
             </div>
 
-            <!-- شارة تلميح السحب التفاعلي -->
-            <div class="hidden md:flex items-center gap-2 bg-white/10 backdrop-blur-sm px-3.5 py-1.5 rounded-full border border-white/15 text-xs text-blue-100">
-                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <div class="hint-pill">
+                <span class="hint-dot"></span>
                 <span>تلميح: يمكنك سحب الكتلة مباشرة بالفأرة أو اللمس لتحديد إزاحة البداية</span>
             </div>
         </div>
     </header>
 
     <!-- المحتوى الرئيسي -->
-    <main class="flex-grow max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-5">
+    <main class="main-content">
 
         <!-- الصف الأول: لوحة المحاكاة الحركية + شريط التحكم السريع -->
-        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-            <!-- شريط أدوات المحاكاة العلوي (المتجهات وأزرار التشغيل) -->
-            <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-                
+        <section class="glass-panel sim-section">
+            <div class="sim-toolbar">
                 <!-- أزرار التحكم بالتشغيل -->
-                <div class="flex flex-wrap items-center gap-2">
-                    <button id="btn-play-pause" class="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold px-4 py-2 rounded-xl shadow-sm transition-all text-sm">
-                        <svg id="icon-pause" class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
-                        <svg id="icon-play" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"/></svg>
+                <div class="btn-group">
+                    <button id="btn-play-pause" class="btn btn-primary" type="button">
+                        <svg id="icon-pause" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+                        <svg id="icon-play" class="hidden" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"/></svg>
                         <span id="text-play-pause">إيقاف مؤقت</span>
                     </button>
 
-                    <button id="btn-step" title="تقديم خطوة زمنية صغيرة (0.02 ثانية)" class="flex items-center gap-1.5 bg-white hover:bg-slate-100 active:scale-95 text-slate-700 font-semibold px-3.5 py-2 rounded-xl border border-slate-300 shadow-xs transition-all text-sm">
-                        <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7"/></svg>
+                    <button id="btn-step" type="button" title="تقديم خطوة زمنية صغيرة (0.02 ثانية)" class="btn btn-step">
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7"/></svg>
                         <span>خطوة للأمام</span>
                     </button>
 
-                    <button id="btn-slow" class="flex items-center gap-1.5 bg-white hover:bg-amber-50 active:scale-95 text-slate-700 font-semibold px-3.5 py-2 rounded-xl border border-slate-300 shadow-xs transition-all text-sm" data-active="false">
-                        <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <button id="btn-slow" type="button" class="btn btn-slow" data-active="false">
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         <span>حركة بطيئة (0.25x)</span>
                     </button>
 
-                    <button id="btn-reset" class="flex items-center gap-1.5 bg-white hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300 active:scale-95 text-slate-700 font-semibold px-3.5 py-2 rounded-xl border border-slate-300 shadow-xs transition-all text-sm">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    <button id="btn-reset" type="button" class="btn btn-reset">
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                         <span>إعادة ضبط</span>
                     </button>
                 </div>
 
-                <!-- خيارات إظهار المتجهات (Vectors) -->
-                <div class="flex flex-wrap items-center gap-3 bg-white px-3.5 py-1.5 rounded-xl border border-slate-200">
-                    <span class="text-xs font-bold text-slate-500">إظهار المتجهات:</span>
-                    
-                    <label class="inline-flex items-center gap-1.5 cursor-pointer select-none text-xs sm:text-sm font-semibold text-blue-700">
-                        <input type="checkbox" id="chk-vec-x" checked class="w-4 h-4 accent-blue-600 rounded">
+                <!-- خيارات إظهار المتجهات -->
+                <div class="checkbox-bar">
+                    <span class="checkbox-bar-label">إظهار المتجهات:</span>
+
+                    <label class="chk-item chk-blue">
+                        <input type="checkbox" id="chk-vec-x" checked>
                         <span>الإزاحة (x)</span>
                     </label>
 
-                    <label class="inline-flex items-center gap-1.5 cursor-pointer select-none text-xs sm:text-sm font-semibold text-emerald-700">
-                        <input type="checkbox" id="chk-vec-v" checked class="w-4 h-4 accent-emerald-600 rounded">
+                    <label class="chk-item chk-emerald">
+                        <input type="checkbox" id="chk-vec-v" checked>
                         <span>السرعة (v)</span>
                     </label>
 
-                    <label class="inline-flex items-center gap-1.5 cursor-pointer select-none text-xs sm:text-sm font-semibold text-rose-700">
-                        <input type="checkbox" id="chk-vec-a" checked class="w-4 h-4 accent-rose-600 rounded">
+                    <label class="chk-item chk-rose">
+                        <input type="checkbox" id="chk-vec-a" checked>
                         <span>العجلة / القوة (a / F)</span>
                     </label>
                 </div>
             </div>
 
-            <!-- منطقة الرسم التفاعلي (Spring-Mass Canvas) -->
-            <div class="relative w-full bg-gradient-to-b from-slate-50 to-slate-100/80 select-none">
-                <canvas id="simCanvas" class="w-full h-[270px] sm:h-[310px] block canvas-grab"></canvas>
-                
-                <!-- مؤشر الحالة عند السحب -->
-                <div id="drag-badge" class="hidden absolute top-3 left-3 bg-amber-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow-md">
+            <!-- منطقة الرسم التفاعلي -->
+            <div class="sim-canvas-wrap">
+                <canvas id="simCanvas" class="canvas-grab"></canvas>
+                <div id="drag-badge" class="drag-badge hidden">
                     وضع السحب اليدوي — أفلت لبدء الاهتزاز
                 </div>
             </div>
         </section>
 
         <!-- الصف الثاني: لوحة التحكم (يمين) + القيم اللحظية والقوانين (يسار) -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            
-            <!-- لوحة التحكم بالمتغيرات (5 أعمدة) -->
-            <section class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between">
-                <div>
-                    <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
-                        <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
-                            <span class="w-2.5 h-6 bg-blue-600 rounded-full"></span>
-                            لوحة التحكم بخصائص النظام
-                        </h2>
-                        <span class="text-xs text-slate-400 font-medium">تعديل مباشر</span>
+        <div class="grid-12">
+
+            <!-- لوحة التحكم بالمتغيرات -->
+            <section class="glass-panel panel-pad col-span-5">
+                <div class="panel-header">
+                    <h2 class="panel-title">
+                        <span class="title-accent accent-blue"></span>
+                        لوحة التحكم بخصائص النظام
+                    </h2>
+                    <span class="panel-note">تعديل مباشر</span>
+                </div>
+
+                <div class="sliders-stack">
+                    <!-- ثابت الزنبرك k -->
+                    <div class="slider-card">
+                        <div class="slider-top">
+                            <label for="slider-k" class="slider-label">
+                                ثابت الزنبرك (<span class="math-ltr">k</span>)
+                            </label>
+                            <span class="val-badge badge-blue math-ltr" id="val-k">50 N/m</span>
+                        </div>
+                        <input type="range" id="slider-k" min="10" max="200" step="1" value="50">
+                        <div class="slider-bounds math-ltr">
+                            <span>10 N/m (مرن)</span>
+                            <span>200 N/m (قاسٍ)</span>
+                        </div>
                     </div>
 
-                    <div class="space-y-4">
-                        <!-- ثابت الزنبرك k -->
-                        <div class="bg-slate-50/80 p-3 rounded-xl border border-slate-200/70">
-                            <div class="flex justify-between items-center mb-1.5">
-                                <label for="slider-k" class="text-sm font-bold text-slate-700">
-                                    ثابت الزنبرك (<span class="math-ltr">k</span>)
-                                </label>
-                                <span class="bg-blue-100 text-blue-800 font-bold text-xs px-2.5 py-1 rounded-lg math-ltr" id="val-k">50 N/m</span>
-                            </div>
-                            <input type="range" id="slider-k" min="10" max="200" step="1" value="50" class="w-full">
-                            <div class="flex justify-between text-[11px] text-slate-400 mt-1 math-ltr">
-                                <span>10 N/m (مرن)</span>
-                                <span>200 N/m (قاسٍ)</span>
-                            </div>
+                    <!-- الكتلة m -->
+                    <div class="slider-card">
+                        <div class="slider-top">
+                            <label for="slider-m" class="slider-label">
+                                كتلة الجسم (<span class="math-ltr">m</span>)
+                            </label>
+                            <span class="val-badge badge-indigo math-ltr" id="val-m">2.0 kg</span>
                         </div>
-
-                        <!-- الكتلة m -->
-                        <div class="bg-slate-50/80 p-3 rounded-xl border border-slate-200/70">
-                            <div class="flex justify-between items-center mb-1.5">
-                                <label for="slider-m" class="text-sm font-bold text-slate-700">
-                                    كتلة الجسم (<span class="math-ltr">m</span>)
-                                </label>
-                                <span class="bg-indigo-100 text-indigo-800 font-bold text-xs px-2.5 py-1 rounded-lg math-ltr" id="val-m">2.0 kg</span>
-                            </div>
-                            <input type="range" id="slider-m" min="0.5" max="10" step="0.1" value="2.0" class="w-full">
-                            <div class="flex justify-between text-[11px] text-slate-400 mt-1 math-ltr">
-                                <span>0.5 kg</span>
-                                <span>10.0 kg</span>
-                            </div>
+                        <input type="range" id="slider-m" min="0.5" max="10" step="0.1" value="2.0" class="thumb-indigo">
+                        <div class="slider-bounds math-ltr">
+                            <span>0.5 kg</span>
+                            <span>10.0 kg</span>
                         </div>
+                    </div>
 
-                        <!-- سعة الاهتزازة A -->
-                        <div class="bg-slate-50/80 p-3 rounded-xl border border-slate-200/70">
-                            <div class="flex justify-between items-center mb-1.5">
-                                <label for="slider-A" class="text-sm font-bold text-slate-700">
-                                    سعة الاهتزازة الابتدائية (<span class="math-ltr">A</span>)
-                                </label>
-                                <span class="bg-emerald-100 text-emerald-800 font-bold text-xs px-2.5 py-1 rounded-lg math-ltr" id="val-A">1.00 m</span>
-                            </div>
-                            <input type="range" id="slider-A" min="0.2" max="2.0" step="0.05" value="1.0" class="w-full">
-                            <div class="flex justify-between text-[11px] text-slate-400 mt-1 math-ltr">
-                                <span>0.20 m</span>
-                                <span>2.00 m</span>
-                            </div>
+                    <!-- سعة الاهتزازة A -->
+                    <div class="slider-card">
+                        <div class="slider-top">
+                            <label for="slider-A" class="slider-label">
+                                سعة الاهتزازة الابتدائية (<span class="math-ltr">A</span>)
+                            </label>
+                            <span class="val-badge badge-emerald math-ltr" id="val-A">1.00 m</span>
                         </div>
+                        <input type="range" id="slider-A" min="0.2" max="2.0" step="0.05" value="1.0" class="thumb-emerald">
+                        <div class="slider-bounds math-ltr">
+                            <span>0.20 m</span>
+                            <span>2.00 m</span>
+                        </div>
+                    </div>
 
-                        <!-- معامل التخميد / الاحتكاك b -->
-                        <div class="bg-slate-50/80 p-3 rounded-xl border border-slate-200/70">
-                            <div class="flex justify-between items-center mb-1.5">
-                                <label for="slider-b" class="text-sm font-bold text-slate-700">
-                                    معامل التخميد / الاحتكاك (<span class="math-ltr">b</span>)
-                                </label>
-                                <span class="bg-amber-100 text-amber-800 font-bold text-xs px-2.5 py-1 rounded-lg math-ltr" id="val-b">0.00 N·s/m</span>
-                            </div>
-                            <input type="range" id="slider-b" min="0" max="2.0" step="0.05" value="0" class="w-full">
-                            <div class="flex justify-between text-[11px] text-slate-400 mt-1">
-                                <span>0 (حركة توافقية مثالية)</span>
-                                <span>2.0 (اهتزاز مخمّد)</span>
-                            </div>
+                    <!-- معامل التخميد / الاحتكاك b -->
+                    <div class="slider-card">
+                        <div class="slider-top">
+                            <label for="slider-b" class="slider-label">
+                                معامل التخميد / الاحتكاك (<span class="math-ltr">b</span>)
+                            </label>
+                            <span class="val-badge badge-amber math-ltr" id="val-b">0.00 N·s/m</span>
+                        </div>
+                        <input type="range" id="slider-b" min="0" max="2.0" step="0.05" value="0" class="thumb-amber">
+                        <div class="slider-bounds">
+                            <span>0 (حركة توافقية مثالية)</span>
+                            <span>2.0 (اهتزاز مخمّد)</span>
                         </div>
                     </div>
                 </div>
             </section>
 
-            <!-- القيم اللحظية والقوانين الفيزيائية (7 أعمدة) -->
-            <section class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between space-y-4">
+            <!-- القيم اللحظية والقوانين الفيزيائية -->
+            <section class="glass-panel panel-pad col-span-7">
                 <div>
-                    <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
-                        <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
-                            <span class="w-2.5 h-6 bg-emerald-600 rounded-full"></span>
+                    <div class="panel-header">
+                        <h2 class="panel-title">
+                            <span class="title-accent accent-emerald"></span>
                             القياسات اللحظية وثوابت الحركة
                         </h2>
-                        <div class="text-xs font-bold bg-slate-100 text-slate-700 px-3 py-1 rounded-lg">
-                            الزمن المنقضي: <span id="readout-t" class="math-ltr text-blue-700">0.00 s</span>
+                        <div class="time-badge">
+                            الزمن المنقضي: <span id="readout-t" class="math-ltr">0.00 s</span>
                         </div>
                     </div>
 
-                    <!-- شبكة القيم اللحظية (4 بطاقات) -->
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
-                        <div class="bg-blue-50/70 border border-blue-200/80 rounded-xl p-3 text-center">
-                            <div class="text-xs font-bold text-blue-800 mb-1">الإزاحة (<span class="math-ltr">x</span>)</div>
-                            <div id="readout-x" class="text-base sm:text-lg font-extrabold text-blue-950 math-ltr">+1.00 m</div>
+                    <!-- شبكة القيم اللحظية -->
+                    <div class="readouts-grid">
+                        <div class="readout-card rc-blue">
+                            <div class="r-label">الإزاحة (<span class="math-ltr">x</span>)</div>
+                            <div id="readout-x" class="r-val math-ltr">+1.00 m</div>
                         </div>
 
-                        <div class="bg-emerald-50/70 border border-emerald-200/80 rounded-xl p-3 text-center">
-                            <div class="text-xs font-bold text-emerald-800 mb-1">السرعة (<span class="math-ltr">v</span>)</div>
-                            <div id="readout-v" class="text-base sm:text-lg font-extrabold text-emerald-950 math-ltr">0.00 m/s</div>
+                        <div class="readout-card rc-emerald">
+                            <div class="r-label">السرعة (<span class="math-ltr">v</span>)</div>
+                            <div id="readout-v" class="r-val math-ltr">0.00 m/s</div>
                         </div>
 
-                        <div class="bg-rose-50/70 border border-rose-200/80 rounded-xl p-3 text-center">
-                            <div class="text-xs font-bold text-rose-800 mb-1">العجلة (<span class="math-ltr">a</span>)</div>
-                            <div id="readout-a" class="text-base sm:text-lg font-extrabold text-rose-950 math-ltr">-25.00 m/s²</div>
+                        <div class="readout-card rc-rose">
+                            <div class="r-label">العجلة (<span class="math-ltr">a</span>)</div>
+                            <div id="readout-a" class="r-val math-ltr">-25.00 m/s²</div>
                         </div>
 
-                        <div class="bg-purple-50/70 border border-purple-200/80 rounded-xl p-3 text-center">
-                            <div class="text-xs font-bold text-purple-800 mb-1">قوة الإرجاع (<span class="math-ltr">F</span>)</div>
-                            <div id="readout-F" class="text-base sm:text-lg font-extrabold text-purple-950 math-ltr">-50.0 N</div>
+                        <div class="readout-card rc-purple">
+                            <div class="r-label">قوة الإرجاع (<span class="math-ltr">F</span>)</div>
+                            <div id="readout-F" class="r-val math-ltr">-50.0 N</div>
                         </div>
                     </div>
 
                     <!-- ثوابت النظام المحسوبة -->
-                    <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 mb-4">
-                        <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2.5">خصائص الاهتزاز المحسوبة للنظام</h3>
-                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center">
-                            <div class="bg-white p-2 rounded-lg border border-slate-200/80">
-                                <div class="text-[11px] text-slate-500">الزمن الدوري (<span class="math-ltr">T</span>)</div>
-                                <div id="const-T" class="text-sm font-bold text-slate-800 math-ltr mt-0.5">1.26 s</div>
+                    <div class="constants-box">
+                        <h3 class="constants-title">خصائص الاهتزاز المحسوبة للنظام</h3>
+                        <div class="constants-grid">
+                            <div class="const-item">
+                                <div class="c-label">الزمن الدوري (<span class="math-ltr">T</span>)</div>
+                                <div id="const-T" class="c-val math-ltr">1.26 s</div>
                             </div>
-                            <div class="bg-white p-2 rounded-lg border border-slate-200/80">
-                                <div class="text-[11px] text-slate-500">التردد (<span class="math-ltr">f</span>)</div>
-                                <div id="const-f" class="text-sm font-bold text-slate-800 math-ltr mt-0.5">0.80 Hz</div>
+                            <div class="const-item">
+                                <div class="c-label">التردد (<span class="math-ltr">f</span>)</div>
+                                <div id="const-f" class="c-val math-ltr">0.80 Hz</div>
                             </div>
-                            <div class="bg-white p-2 rounded-lg border border-slate-200/80">
-                                <div class="text-[11px] text-slate-500">التردد الزاوي (<span class="math-ltr">ω</span>)</div>
-                                <div id="const-w" class="text-sm font-bold text-slate-800 math-ltr mt-0.5">5.00 rad/s</div>
+                            <div class="const-item">
+                                <div class="c-label">التردد الزاوي (<span class="math-ltr">ω</span>)</div>
+                                <div id="const-w" class="c-val math-ltr">5.00 rad/s</div>
                             </div>
-                            <div class="bg-white p-2 rounded-lg border border-slate-200/80">
-                                <div class="text-[11px] text-slate-500">أقصى سرعة (<span class="math-ltr">v_max</span>)</div>
-                                <div id="const-vmax" class="text-sm font-bold text-emerald-700 math-ltr mt-0.5">5.00 m/s</div>
+                            <div class="const-item">
+                                <div class="c-label">أقصى سرعة (<span class="math-ltr">v_max</span>)</div>
+                                <div id="const-vmax" class="c-val v-emerald math-ltr">5.00 m/s</div>
                             </div>
-                            <div class="bg-white p-2 rounded-lg border border-slate-200/80 col-span-2 sm:col-span-1">
-                                <div class="text-[11px] text-slate-500">أقصى عجلة (<span class="math-ltr">a_max</span>)</div>
-                                <div id="const-amax" class="text-sm font-bold text-rose-700 math-ltr mt-0.5">25.0 m/s²</div>
+                            <div class="const-item span-full-mobile">
+                                <div class="c-label">أقصى عجلة (<span class="math-ltr">a_max</span>)</div>
+                                <div id="const-amax" class="c-val v-rose math-ltr">25.0 m/s²</div>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- صندوق القوانين الفيزيائية المرجعي -->
-                <div class="bg-gradient-to-l from-slate-800 to-slate-900 text-white rounded-xl p-3.5 border border-slate-700">
-                    <div class="text-xs font-bold text-blue-300 mb-2 flex items-center gap-1.5">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                <!-- صندوق القوانين الفيزيائية -->
+                <div class="formulas-box">
+                    <div class="formulas-title">
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
                         <span>القوانين الفيزيائية الحاكمة للحركة التوافقية البسيطة</span>
                     </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-                        <div class="bg-white/10 rounded-lg px-3 py-2 flex items-center justify-between">
-                            <span class="text-slate-300">قانون هوك:</span>
-                            <span class="math-ltr font-bold text-amber-300">F = -k · x</span>
+                    <div class="formulas-grid">
+                        <div class="formula-pill">
+                            <span class="f-name">قانون هوك:</span>
+                            <span class="math-ltr f-amber">F = -k · x</span>
                         </div>
-                        <div class="bg-white/10 rounded-lg px-3 py-2 flex items-center justify-between">
-                            <span class="text-slate-300">الزمن الدوري:</span>
-                            <span class="math-ltr font-bold text-blue-300">T = 2π√(m/k)</span>
+                        <div class="formula-pill">
+                            <span class="f-name">الزمن الدوري:</span>
+                            <span class="math-ltr f-blue">T = 2π√(m/k)</span>
                         </div>
-                        <div class="bg-white/10 rounded-lg px-3 py-2 flex items-center justify-between">
-                            <span class="text-slate-300">الطاقة الكلية:</span>
-                            <span class="math-ltr font-bold text-emerald-300">E = ½kA² = KE + PE</span>
+                        <div class="formula-pill">
+                            <span class="f-name">الطاقة الكلية:</span>
+                            <span class="math-ltr f-emerald">E = ½kA² = KE + PE</span>
                         </div>
                     </div>
                 </div>
@@ -351,52 +973,51 @@
         </div>
 
         <!-- الصف الثالث: مخطط الطاقة (يمين) + الرسم البياني اللحظي مع الزمن (يسار) -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            
-            <!-- مخطط الطاقة الميكانيكية (4 أعمدة) -->
-            <section class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col">
-                <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
-                    <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
-                        <span class="w-2.5 h-6 bg-amber-500 rounded-full"></span>
+        <div class="grid-12">
+
+            <!-- مخطط الطاقة الميكانيكية -->
+            <section class="glass-panel panel-pad col-span-4">
+                <div class="panel-header">
+                    <h2 class="panel-title">
+                        <span class="title-accent accent-amber"></span>
                         مخطط تحولات الطاقة
                     </h2>
-                    <span class="text-xs font-bold text-slate-500 math-ltr" id="energy-total-badge">E = 25.0 J</span>
+                    <span class="energy-badge math-ltr" id="energy-total-badge">E = 25.0 J</span>
                 </div>
-                <p class="text-xs text-slate-500 mb-3">
+                <p class="chart-desc">
                     مقارنة لحظية بين طاقة الحركة (<span class="math-ltr">KE</span>)، طاقة الوضع المرونية (<span class="math-ltr">PE</span>)، والطاقة الكلية (<span class="math-ltr">E</span>).
                 </p>
-                <div class="flex-grow min-h-[230px] relative">
-                    <canvas id="energyCanvas" class="w-full h-full block"></canvas>
+                <div class="chart-canvas-wrap">
+                    <canvas id="energyCanvas"></canvas>
                 </div>
             </section>
 
-            <!-- الرسم البياني اللحظي مع الزمن (8 أعمدة) -->
-            <section class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col">
-                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 mb-3">
-                    <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
-                        <span class="w-2.5 h-6 bg-purple-600 rounded-full"></span>
-                        المنحنيات الجيبية اللحظية مع الزمن <span class="math-ltr text-sm font-normal text-slate-500">(t)</span>
+            <!-- الرسم البياني اللحظي مع الزمن -->
+            <section class="glass-panel panel-pad col-span-8">
+                <div class="panel-header">
+                    <h2 class="panel-title">
+                        <span class="title-accent accent-purple"></span>
+                        المنحنيات الجيبية اللحظية مع الزمن <span class="math-ltr" style="font-size:0.85rem;font-weight:500;color:#94a3b8;">(t)</span>
                     </h2>
 
-                    <!-- مربعات اختيار المنحنيات للمقارنة الطورية -->
-                    <div class="flex flex-wrap items-center gap-3 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200">
-                        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none text-xs font-bold text-blue-700">
-                            <input type="checkbox" id="chk-graph-x" checked class="w-4 h-4 accent-blue-600 rounded">
+                    <div class="checkbox-bar">
+                        <label class="chk-item chk-blue">
+                            <input type="checkbox" id="chk-graph-x" checked>
                             <span>الإزاحة <span class="math-ltr">x(t)</span></span>
                         </label>
-                        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none text-xs font-bold text-emerald-700">
-                            <input type="checkbox" id="chk-graph-v" checked class="w-4 h-4 accent-emerald-600 rounded">
+                        <label class="chk-item chk-emerald">
+                            <input type="checkbox" id="chk-graph-v" checked>
                             <span>السرعة <span class="math-ltr">v(t)</span></span>
                         </label>
-                        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none text-xs font-bold text-rose-700">
-                            <input type="checkbox" id="chk-graph-a" checked class="w-4 h-4 accent-rose-600 rounded">
+                        <label class="chk-item chk-rose">
+                            <input type="checkbox" id="chk-graph-a" checked>
                             <span>العجلة <span class="math-ltr">a(t)</span></span>
                         </label>
                     </div>
                 </div>
 
-                <div class="flex-grow min-h-[240px] relative bg-slate-50/60 rounded-xl border border-slate-200/70 overflow-hidden">
-                    <canvas id="graphCanvas" class="w-full h-full block"></canvas>
+                <div class="chart-canvas-wrap">
+                    <canvas id="graphCanvas"></canvas>
                 </div>
             </section>
 
@@ -404,32 +1025,56 @@
     </main>
 
     <!-- تذييل الصفحة -->
-    <footer class="bg-white border-t border-slate-200 py-3 px-4 text-center text-xs text-slate-500 mt-4">
-        محاكاة تعليمية تفاعلية لميكانيكا الحركة التوافقية البسيطة — مصممة للعرض الصفي والتعلم الذاتي
+    <footer class="site-footer">
+        محاكاة تعليمية تفاعلية لميكانيكا الحركة التوافقية البسيطة — تعمل أوفلاين بالكامل للعرض الصفي والتعلم الذاتي
     </footer>
 
     <!-- المنطق البرمجي والفيزيائي للمحاكاة -->
     <script>
         (function() {
+            const FONT_SANS = '"Cairo", "Tajawal", "Segoe UI", "Tahoma", sans-serif';
+            const FONT_MONO = '"JetBrains Mono", "Cascadia Code", "Consolas", monospace';
+
+            // دالة مساعدة لرسم مستطيل بحواف دائرية تدعم المتصفحات القديمة والحديثة
+            function drawRoundedRect(ctx, x, y, w, h, r) {
+                if (typeof ctx.roundRect === 'function') {
+                    ctx.beginPath();
+                    ctx.roundRect(x, y, w, h, r);
+                    return;
+                }
+                const radii = Array.isArray(r) ? r : [r, r, r, r];
+                const [tl, tr, br, bl] = radii.map(v => Math.max(0, Math.min(v, w / 2, h / 2)));
+                ctx.beginPath();
+                ctx.moveTo(x + tl, y);
+                ctx.lineTo(x + w - tr, y);
+                ctx.quadraticCurveTo(x + w, y, x + w, y + tr);
+                ctx.lineTo(x + w, y + h - br);
+                ctx.quadraticCurveTo(x + w, y + h, x + w - br, y + h);
+                ctx.lineTo(x + bl, y + h);
+                ctx.quadraticCurveTo(x, y + h, x, y + h - bl);
+                ctx.lineTo(x, y + tl);
+                ctx.quadraticCurveTo(x, y, x + tl, y);
+                ctx.closePath();
+            }
+
             // ==========================================
             // 1. حالة النظام الفيزيائي (Physics State)
             // ==========================================
             const state = {
-                k: 50.0,        // ثابت الزنبرك (N/m)
-                m: 2.0,         // الكتلة (kg)
-                A: 1.0,         // السعة الابتدائية (m)
-                b: 0.0,         // معامل التخميد (N·s/m)
-                
-                x: 1.0,         // الإزاحة اللحظية (m)
-                v: 0.0,         // السرعة اللحظية (m/s)
-                a: -25.0,       // العجلة اللحظية (m/s^2)
-                t: 0.0,         // الزمن المنقضي (s)
-                
+                k: 50.0,
+                m: 2.0,
+                A: 1.0,
+                b: 0.0,
+
+                x: 1.0,
+                v: 0.0,
+                a: -25.0,
+                t: 0.0,
+
                 isPlaying: true,
                 isSlowMo: false,
                 isDragging: false,
-                
-                // خيارات العرض
+
                 showVecX: true,
                 showVecV: true,
                 showVecA: true,
@@ -437,9 +1082,8 @@
                 showGraphV: true,
                 showGraphA: true,
 
-                // سجل البيانات للرسم البياني مع الزمن
                 history: [],
-                maxHistoryTime: 8.0 // نافذة زمنية بعرض 8 ثوانٍ
+                maxHistoryTime: 8.0
             };
 
             // ==========================================
@@ -454,19 +1098,16 @@
             const graphCanvas = document.getElementById('graphCanvas');
             const graphCtx = graphCanvas.getContext('2d');
 
-            // أشرطة التمرير
             const sliderK = document.getElementById('slider-k');
             const sliderM = document.getElementById('slider-m');
             const sliderA = document.getElementById('slider-A');
             const sliderB = document.getElementById('slider-b');
 
-            // نصوص القيم بجانب أشرطة التمرير
             const valK = document.getElementById('val-k');
             const valM = document.getElementById('val-m');
             const valA = document.getElementById('val-A');
             const valB = document.getElementById('val-b');
 
-            // أزرار التحكم
             const btnPlayPause = document.getElementById('btn-play-pause');
             const iconPause = document.getElementById('icon-pause');
             const iconPlay = document.getElementById('icon-play');
@@ -476,7 +1117,6 @@
             const btnReset = document.getElementById('btn-reset');
             const dragBadge = document.getElementById('drag-badge');
 
-            // مربعات الاختيار
             const chkVecX = document.getElementById('chk-vec-x');
             const chkVecV = document.getElementById('chk-vec-v');
             const chkVecA = document.getElementById('chk-vec-a');
@@ -484,7 +1124,6 @@
             const chkGraphV = document.getElementById('chk-graph-v');
             const chkGraphA = document.getElementById('chk-graph-a');
 
-            // شاشات القراءة اللحظية والثوابت
             const readoutT = document.getElementById('readout-t');
             const readoutX = document.getElementById('readout-x');
             const readoutV = document.getElementById('readout-v');
@@ -508,29 +1147,32 @@
             function resizeCanvases() {
                 const dpr = window.devicePixelRatio || 1;
 
-                // 1. كانفاس المحاكاة
                 const simRect = simCanvas.getBoundingClientRect();
-                simWidth = simRect.width;
-                simHeight = simRect.height;
-                simCanvas.width = simWidth * dpr;
-                simCanvas.height = simHeight * dpr;
-                simCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                if (simRect.width > 0 && simRect.height > 0) {
+                    simWidth = simRect.width;
+                    simHeight = simRect.height;
+                    simCanvas.width = simWidth * dpr;
+                    simCanvas.height = simHeight * dpr;
+                    simCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                }
 
-                // 2. كانفاس الطاقة
-                const energyRect = energyCanvas.getBoundingClientRect();
-                energyWidth = energyRect.width;
-                energyHeight = energyRect.height;
-                energyCanvas.width = energyWidth * dpr;
-                energyCanvas.height = energyHeight * dpr;
-                energyCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                const energyRect = energyCanvas.parentElement.getBoundingClientRect();
+                if (energyRect.width > 0 && energyRect.height > 0) {
+                    energyWidth = energyRect.width;
+                    energyHeight = energyRect.height;
+                    energyCanvas.width = energyWidth * dpr;
+                    energyCanvas.height = energyHeight * dpr;
+                    energyCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                }
 
-                // 3. كانفاس الرسم البياني
-                const graphRect = graphCanvas.getBoundingClientRect();
-                graphWidth = graphRect.width;
-                graphHeight = graphRect.height;
-                graphCanvas.width = graphWidth * dpr;
-                graphCanvas.height = graphHeight * dpr;
-                graphCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                const graphRect = graphCanvas.parentElement.getBoundingClientRect();
+                if (graphRect.width > 0 && graphRect.height > 0) {
+                    graphWidth = graphRect.width;
+                    graphHeight = graphRect.height;
+                    graphCanvas.width = graphWidth * dpr;
+                    graphCanvas.height = graphHeight * dpr;
+                    graphCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                }
             }
 
             window.addEventListener('resize', resizeCanvases);
@@ -539,11 +1181,9 @@
             // 4. الحسابات الفيزيائية (RK4 Integration)
             // ==========================================
             function getAcceleration(x, v) {
-                // F = -k*x - b*v  =>  a = (-k*x - b*v) / m
                 return (-state.k * x - state.b * v) / state.m;
             }
 
-            // تكامل رونج-كوتا من الرتبة الرابعة لضمان دقة عالية وحفظ الطاقة
             function stepPhysics(dt) {
                 const k1_v = getAcceleration(state.x, state.v);
                 const k1_x = state.v;
@@ -573,7 +1213,6 @@
                     a: state.a
                 });
 
-                // حذف النقاط القديمة خارج النافذة الزمنية
                 const cutoff = state.t - state.maxHistoryTime;
                 while (state.history.length > 0 && state.history[0].t < cutoff) {
                     state.history.shift();
@@ -636,16 +1275,14 @@
             // ==========================================
             // 6. التفاعل بالماوس واللمس مع الكتلة
             // ==========================================
-            // حساب إحداثيات النظام على كانفاس المحاكاة
             function getSimGeometry() {
-                const wallX = Math.max(45, simWidth * 0.08);
-                const rightMargin = Math.max(45, simWidth * 0.08);
+                const wallX = Math.max(42, simWidth * 0.08);
+                const rightMargin = Math.max(42, simWidth * 0.08);
                 const usableWidth = simWidth - wallX - rightMargin;
-                const eqX = wallX + usableWidth * 0.52; // موضع الاتزان x = 0
-                // مقياس التحويل: أقصى إزاحة 2.2 متر تشغل نصف المساحة المتاحة تقريباً
+                const eqX = wallX + usableWidth * 0.52;
                 const pixelsPerMeter = (usableWidth * 0.44) / 2.2;
                 const groundY = simHeight * 0.66;
-                const blockSize = Math.min(72, Math.max(52, 46 + state.m * 2.4));
+                const blockSize = Math.min(72, Math.max(50, 46 + state.m * 2.4));
 
                 return { wallX, eqX, pixelsPerMeter, groundY, blockSize };
             }
@@ -666,8 +1303,7 @@
                 const blockCenterX = geom.eqX + state.x * geom.pixelsPerMeter;
                 const blockCenterY = geom.groundY - geom.blockSize / 2;
 
-                // التحقق مما إذا كان النقر داخل حدود الكتلة (مع هامش مريح للمس)
-                const hitMargin = 20;
+                const hitMargin = 22;
                 if (
                     Math.abs(pos.x - blockCenterX) <= geom.blockSize / 2 + hitMargin &&
                     Math.abs(pos.y - blockCenterY) <= geom.blockSize / 2 + hitMargin
@@ -687,15 +1323,12 @@
                 const pos = getPointerPos(e);
                 const geom = getSimGeometry();
                 let newX = (pos.x - geom.eqX) / geom.pixelsPerMeter;
-
-                // تقييد الإزاحة بين -2.0m و +2.0m
                 newX = Math.max(-2.0, Math.min(2.0, newX));
 
                 state.x = newX;
                 state.v = 0;
                 state.a = getAcceleration(state.x, 0);
 
-                // تحديث سعة الاهتزازة A لتتوافق مع موضع السحب الجديد
                 const absX = Math.max(0.2, Math.min(2.0, Math.abs(newX)));
                 state.A = parseFloat(absX.toFixed(2));
                 sliderA.value = state.A;
@@ -711,8 +1344,7 @@
                 simCanvas.classList.remove('canvas-grabbing');
                 simCanvas.classList.add('canvas-grab');
                 dragBadge.classList.add('hidden');
-                
-                // تصفير الزمن وبدء منحنى جديد من لحظة الإفلات
+
                 state.t = 0;
                 state.history = [];
                 recordHistory();
@@ -727,13 +1359,13 @@
             window.addEventListener('touchend', handleDragEnd);
 
             // ==========================================
-            // 7. رسم المحاكاة الحركية (Spring-Mass Canvas)
+            // 7. رسم المحاكاة الحركية (Dark Mode Canvas)
             // ==========================================
             function drawArrow(ctx, fromX, fromY, toX, toY, color, label, labelOffsetY = -10) {
                 const dx = toX - fromX;
                 const dy = toY - fromY;
                 const len = Math.hypot(dx, dy);
-                if (len < 4) return; // لا ترسم متجهاً صفرياً
+                if (len < 4) return;
 
                 const angle = Math.atan2(dy, dx);
                 const headLen = Math.min(12, len * 0.35);
@@ -743,14 +1375,14 @@
                 ctx.fillStyle = color;
                 ctx.lineWidth = 3;
                 ctx.lineCap = 'round';
+                ctx.shadowColor = color;
+                ctx.shadowBlur = 6;
 
-                // خط المتجه
                 ctx.beginPath();
                 ctx.moveTo(fromX, fromY);
                 ctx.lineTo(toX, toY);
                 ctx.stroke();
 
-                // رأس السهم
                 ctx.beginPath();
                 ctx.moveTo(toX, toY);
                 ctx.lineTo(toX - headLen * Math.cos(angle - Math.PI / 6), toY - headLen * Math.sin(angle - Math.PI / 6));
@@ -758,25 +1390,34 @@
                 ctx.closePath();
                 ctx.fill();
 
-                // تسمية المتجه
+                ctx.shadowBlur = 0;
+
                 if (label) {
-                    ctx.font = 'bold 13px "Cairo", sans-serif';
+                    ctx.font = `bold 12px ${FONT_MONO}`;
                     ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
                     const midX = (fromX + toX) / 2;
-                    // خلفية خفيفة للنص لزيادة الوضوح
                     const textWidth = ctx.measureText(label).width;
-                    ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
-                    ctx.fillRect(midX - textWidth / 2 - 4, fromY + labelOffsetY - 11, textWidth + 8, 16);
-                    
+                    const boxW = textWidth + 12;
+                    const boxH = 19;
+                    const boxY = fromY + labelOffsetY - boxH / 2;
+
+                    ctx.fillStyle = 'rgba(6, 10, 18, 0.92)';
+                    drawRoundedRect(ctx, midX - boxW / 2, boxY, boxW, boxH, 5);
+                    ctx.fill();
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+
                     ctx.fillStyle = color;
-                    ctx.fillText(label, midX, fromY + labelOffsetY);
+                    ctx.fillText(label, midX, fromY + labelOffsetY + 0.5);
                 }
                 ctx.restore();
             }
 
-            function drawSpring(ctx, startX, endX, y, coils = 14, radius = 16) {
+            function drawSpring(ctx, startX, endX, y, coils = 15, radius = 16) {
                 const totalLen = endX - startX;
-                const leadLen = 16; // أطراف مستقيمة للزنبرك
+                const leadLen = 16;
                 const coilArea = Math.max(10, totalLen - 2 * leadLen);
                 const step = coilArea / coils;
 
@@ -797,17 +1438,15 @@
                 ctx.lineTo(endX - leadLen, y);
                 ctx.lineTo(endX, y);
 
-                // تدرج لوني يعطي مظهراً معدنياً ثلاثي الأبعاد
                 const grad = ctx.createLinearGradient(0, y - radius, 0, y + radius);
                 grad.addColorStop(0, '#475569');
-                grad.addColorStop(0.4, '#94a3b8');
-                grad.addColorStop(0.5, '#e2e8f0');
+                grad.addColorStop(0.35, '#94a3b8');
+                grad.addColorStop(0.5, '#f1f5f9');
                 grad.addColorStop(0.7, '#64748b');
                 grad.addColorStop(1, '#334155');
 
                 ctx.strokeStyle = grad;
-                // يتغير سمك السلك قليلاً حسب ثابت الزنبرك k
-                ctx.lineWidth = 2.5 + (state.k / 200) * 2.5;
+                ctx.lineWidth = 2.6 + (state.k / 200) * 2.4;
                 ctx.lineJoin = 'round';
                 ctx.lineCap = 'round';
                 ctx.stroke();
@@ -815,31 +1454,40 @@
             }
 
             function renderSimulation() {
+                if (simWidth <= 0 || simHeight <= 0) return;
                 simCtx.clearRect(0, 0, simWidth, simHeight);
                 const geom = getSimGeometry();
                 const { wallX, eqX, pixelsPerMeter, groundY, blockSize } = geom;
+
+                // شبكة خلفية خافتة جداً لمظهر المختبر الداكن
+                simCtx.save();
+                simCtx.strokeStyle = 'rgba(30, 41, 59, 0.35)';
+                simCtx.lineWidth = 1;
+                for (let gy = 30; gy < groundY; gy += 36) {
+                    simCtx.beginPath();
+                    simCtx.moveTo(wallX, gy);
+                    simCtx.lineTo(simWidth - 15, gy);
+                    simCtx.stroke();
+                }
+                simCtx.restore();
 
                 const blockCenterX = eqX + state.x * pixelsPerMeter;
                 const blockLeftX = blockCenterX - blockSize / 2;
                 const blockTopY = groundY - blockSize;
                 const blockCenterY = groundY - blockSize / 2;
 
-                // 1. رسم المسطرة المدرجة على السطح الأفقي
-                const rulerY = groundY + 14;
+                // 1. المسطرة المدرجة
+                const rulerY = groundY + 15;
                 simCtx.save();
-                simCtx.strokeStyle = '#94a3b8';
-                simCtx.fillStyle = '#475569';
+                simCtx.strokeStyle = '#64748b';
+                simCtx.fillStyle = '#94a3b8';
                 simCtx.lineWidth = 1.5;
 
-                // خط المسطرة الرئيسي
-                const minTickM = -2.0;
-                const maxTickM = 2.0;
                 simCtx.beginPath();
-                simCtx.moveTo(eqX + minTickM * pixelsPerMeter - 10, rulerY);
-                simCtx.lineTo(eqX + maxTickM * pixelsPerMeter + 10, rulerY);
+                simCtx.moveTo(eqX - 2.0 * pixelsPerMeter - 10, rulerY);
+                simCtx.lineTo(eqX + 2.0 * pixelsPerMeter + 10, rulerY);
                 simCtx.stroke();
 
-                // التدريجات كل 0.2 متر
                 for (let m = -20; m <= 20; m += 2) {
                     const meters = m / 10;
                     const tx = eqX + meters * pixelsPerMeter;
@@ -852,15 +1500,15 @@
                     simCtx.stroke();
 
                     if (isMajor) {
-                        simCtx.font = '600 11px "JetBrains Mono", monospace';
+                        simCtx.font = `600 11px ${FONT_MONO}`;
                         simCtx.textAlign = 'center';
                         const labelStr = meters === 0 ? '0' : (meters > 0 ? `+${meters.toFixed(1)}` : meters.toFixed(1));
-                        simCtx.fillText(labelStr, tx, rulerY + 23);
+                        simCtx.fillText(labelStr, tx, rulerY + 24);
                     }
                 }
                 simCtx.restore();
 
-                // 2. خطوط مرجعية لموضع الاتزان (x=0) والسعتين (-A و +A)
+                // 2. خطوط مرجعية لموضع الاتزان والسعتين
                 const ampPosX = eqX + state.A * pixelsPerMeter;
                 const ampNegX = eqX - state.A * pixelsPerMeter;
 
@@ -868,61 +1516,55 @@
                 simCtx.setLineDash([5, 5]);
                 simCtx.lineWidth = 1.5;
 
-                // خط الاتزان x = 0
                 simCtx.strokeStyle = '#64748b';
                 simCtx.beginPath();
-                simCtx.moveTo(eqX, 24);
+                simCtx.moveTo(eqX, 26);
                 simCtx.lineTo(eqX, groundY + 12);
                 simCtx.stroke();
 
-                // خط +A
-                simCtx.strokeStyle = '#2563eb';
+                simCtx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
                 simCtx.beginPath();
-                simCtx.moveTo(ampPosX, 42);
+                simCtx.moveTo(ampPosX, 44);
                 simCtx.lineTo(ampPosX, groundY + 12);
                 simCtx.stroke();
 
-                // خط -A
                 simCtx.beginPath();
-                simCtx.moveTo(ampNegX, 42);
+                simCtx.moveTo(ampNegX, 44);
                 simCtx.lineTo(ampNegX, groundY + 12);
                 simCtx.stroke();
                 simCtx.restore();
 
                 // تسميات الخطوط المرجعية
                 simCtx.save();
-                simCtx.font = 'bold 12px "Cairo", sans-serif';
+                simCtx.font = `bold 12px ${FONT_SANS}`;
                 simCtx.textAlign = 'center';
-                
-                // شارة موضع الاتزان
-                simCtx.fillStyle = '#334155';
+                simCtx.fillStyle = '#cbd5e1';
                 simCtx.fillText('موضع الاتزان (x = 0)', eqX, 18);
 
-                // شارات +A و -A
-                simCtx.fillStyle = '#1d4ed8';
-                simCtx.font = 'bold 12px "JetBrains Mono", monospace';
+                simCtx.fillStyle = '#38bdf8';
+                simCtx.font = `bold 11.5px ${FONT_MONO}`;
                 simCtx.fillText(`+A (${state.A.toFixed(2)}m)`, ampPosX, 36);
                 simCtx.fillText(`-A (-${state.A.toFixed(2)}m)`, ampNegX, 36);
                 simCtx.restore();
 
-                // 3. رسم الجدار الرأسي الثابت والأرضية الملساء
+                // 3. الجدار الرأسي الثابت والأرضية الملساء
                 simCtx.save();
-                // الأرضية
-                simCtx.fillStyle = '#cbd5e1';
-                simCtx.fillRect(wallX - 16, groundY, simWidth - wallX + 16, 6);
-                simCtx.strokeStyle = '#64748b';
+                simCtx.fillStyle = '#1e293b';
+                simCtx.fillRect(wallX - 16, groundY, simWidth - wallX + 16, 7);
+                simCtx.strokeStyle = '#475569';
                 simCtx.lineWidth = 2;
                 simCtx.beginPath();
                 simCtx.moveTo(wallX - 16, groundY);
                 simCtx.lineTo(simWidth - 15, groundY);
                 simCtx.stroke();
 
-                // الجدار الأيسر
                 const wallTop = groundY - 125;
-                simCtx.fillStyle = '#334155';
-                simCtx.fillRect(wallX - 16, wallTop, 16, 131);
-                
-                // خطوط تهشير الجدار
+                simCtx.fillStyle = '#1e293b';
+                simCtx.fillRect(wallX - 16, wallTop, 16, 132);
+                simCtx.strokeStyle = '#475569';
+                simCtx.lineWidth = 1.5;
+                simCtx.strokeRect(wallX - 16, wallTop, 16, 132);
+
                 simCtx.strokeStyle = '#64748b';
                 simCtx.lineWidth = 1.5;
                 for (let hy = wallTop + 8; hy < groundY; hy += 12) {
@@ -933,62 +1575,58 @@
                 }
                 simCtx.restore();
 
-                // 4. رسم الملف الزنبركي
+                // 4. الملف الزنبركي
                 drawSpring(simCtx, wallX, blockLeftX, blockCenterY, 15, 16);
 
-                // 5. رسم الكتلة (Mass Block)
+                // 5. الكتلة (Mass Block)
                 simCtx.save();
-                // ظل خفيف تحت الكتلة
-                simCtx.fillStyle = 'rgba(15, 23, 42, 0.12)';
-                simCtx.beginPath();
-                simCtx.roundRect(blockLeftX + 4, blockTopY + 4, blockSize, blockSize, 10);
+                simCtx.fillStyle = state.isDragging ? 'rgba(251, 191, 36, 0.2)' : 'rgba(56, 189, 248, 0.2)';
+                drawRoundedRect(simCtx, blockLeftX + 2, blockTopY + 3, blockSize, blockSize, 11);
                 simCtx.fill();
 
-                // جسم الكتلة بتدرج لوني حديث
                 const blockGrad = simCtx.createLinearGradient(blockLeftX, blockTopY, blockLeftX, blockTopY + blockSize);
                 if (state.isDragging) {
-                    blockGrad.addColorStop(0, '#f59e0b');
+                    blockGrad.addColorStop(0, '#fbbf24');
                     blockGrad.addColorStop(1, '#d97706');
                 } else {
-                    blockGrad.addColorStop(0, '#3b82f6');
+                    blockGrad.addColorStop(0, '#22d3ee');
                     blockGrad.addColorStop(1, '#1d4ed8');
                 }
                 simCtx.fillStyle = blockGrad;
-                simCtx.beginPath();
-                simCtx.roundRect(blockLeftX, blockTopY, blockSize, blockSize, 10);
+                simCtx.shadowColor = state.isDragging ? 'rgba(251, 191, 36, 0.45)' : 'rgba(34, 211, 238, 0.35)';
+                simCtx.shadowBlur = 16;
+                drawRoundedRect(simCtx, blockLeftX, blockTopY, blockSize, blockSize, 10);
                 simCtx.fill();
 
-                simCtx.strokeStyle = state.isDragging ? '#fef3c7' : '#93c5fd';
+                simCtx.shadowBlur = 0;
+                simCtx.strokeStyle = state.isDragging ? '#fef08a' : '#bae6fd';
                 simCtx.lineWidth = 2;
                 simCtx.stroke();
 
-                // كتابة قيمة الكتلة داخل الصندوق
-                simCtx.fillStyle = '#ffffff';
-                simCtx.font = 'bold 13px "JetBrains Mono", monospace';
+                simCtx.fillStyle = state.isDragging ? '#0f172a' : '#ffffff';
+                simCtx.font = `bold 13px ${FONT_MONO}`;
                 simCtx.textAlign = 'center';
                 simCtx.textBaseline = 'middle';
                 simCtx.fillText(`${state.m.toFixed(1)} kg`, blockCenterX, blockCenterY);
                 simCtx.restore();
 
-                // 6. رسم المتجهات اللحظية (Vectors)
-                // أ) متجه الإزاحة (x): من موضع الاتزان إلى مركز الكتلة
+                // 6. المتجهات اللحظية
                 if (state.showVecX && Math.abs(state.x) > 0.02) {
-                    const vecY = blockTopY - 16;
+                    const vecY = blockTopY - 18;
                     drawArrow(
                         simCtx,
                         eqX,
                         vecY,
                         blockCenterX,
                         vecY,
-                        '#2563eb',
+                        '#38bdf8',
                         `x = ${formatSigned(state.x, 2)}m`,
-                        -8
+                        -14
                     );
                 }
 
-                // ب) متجه السرعة (v): ينطلق من مركز الكتلة
                 if (state.showVecV && Math.abs(state.v) > 0.05) {
-                    const vScale = 22; // مقياس بصري للسرعة
+                    const vScale = 22;
                     const clampedV = Math.max(-130, Math.min(130, state.v * vScale));
                     const vecY = blockCenterY - 10;
                     drawArrow(
@@ -997,15 +1635,14 @@
                         vecY,
                         blockCenterX + clampedV,
                         vecY,
-                        '#059669',
+                        '#34d399',
                         `v = ${formatSigned(state.v, 2)}m/s`,
-                        -9
+                        -14
                     );
                 }
 
-                // ج) متجه العجلة / قوة الإرجاع (a / F): ينطلق من مركز الكتلة
                 if (state.showVecA && Math.abs(state.a) > 0.1) {
-                    const aScale = 4.5; // مقياس بصري للعجلة
+                    const aScale = 4.5;
                     const clampedA = Math.max(-130, Math.min(130, state.a * aScale));
                     const vecY = blockCenterY + 14;
                     drawArrow(
@@ -1014,17 +1651,18 @@
                         vecY,
                         blockCenterX + clampedA,
                         vecY,
-                        '#e11d48',
+                        '#fb7185',
                         `a = ${formatSigned(state.a, 1)}m/s²`,
-                        18
+                        16
                     );
                 }
             }
 
             // ==========================================
-            // 8. رسم مخطط الطاقة (Energy Bar Chart)
+            // 8. رسم مخطط الطاقة (Dark Mode Energy Chart)
             // ==========================================
             function renderEnergyChart() {
+                if (energyWidth <= 0 || energyHeight <= 0) return;
                 energyCtx.clearRect(0, 0, energyWidth, energyHeight);
 
                 const pe = 0.5 * state.k * state.x * state.x;
@@ -1032,18 +1670,17 @@
                 const totalE = pe + ke;
                 const maxInitialE = Math.max(0.1, 0.5 * state.k * state.A * state.A, totalE);
 
-                const padTop = 26;
-                const padBottom = 42;
-                const padLeft = 42;
+                const padTop = 28;
+                const padBottom = 44;
+                const padLeft = 44;
                 const padRight = 18;
-                const chartW = energyWidth - padLeft - padRight;
-                const chartH = energyHeight - padTop - padBottom;
+                const chartW = Math.max(10, energyWidth - padLeft - padRight);
+                const chartH = Math.max(10, energyHeight - padTop - padBottom);
 
-                // رسم المحاور والشبكة الأفقية
                 energyCtx.save();
-                energyCtx.strokeStyle = '#e2e8f0';
-                energyCtx.fillStyle = '#64748b';
-                energyCtx.font = '600 11px "JetBrains Mono", monospace';
+                energyCtx.strokeStyle = 'rgba(51, 65, 85, 0.45)';
+                energyCtx.fillStyle = '#94a3b8';
+                energyCtx.font = `600 11px ${FONT_MONO}`;
                 energyCtx.textAlign = 'right';
                 energyCtx.textBaseline = 'middle';
 
@@ -1058,13 +1695,13 @@
                     energyCtx.lineTo(energyWidth - padRight, y);
                     energyCtx.stroke();
 
-                    energyCtx.fillText(`${val.toFixed(0)}J`, padLeft - 6, y);
+                    energyCtx.fillText(`${val.toFixed(0)}J`, padLeft - 7, y);
                 }
 
-                // خط الطاقة الكلية المرجعي (بدون تخميد)
+                // خط الطاقة الكلية المرجعي
                 const totalY = padTop + chartH - (totalE / maxInitialE) * chartH;
                 energyCtx.setLineDash([4, 4]);
-                energyCtx.strokeStyle = '#6366f1';
+                energyCtx.strokeStyle = 'rgba(167, 139, 250, 0.8)';
                 energyCtx.lineWidth = 1.5;
                 energyCtx.beginPath();
                 energyCtx.moveTo(padLeft, totalY);
@@ -1072,15 +1709,14 @@
                 energyCtx.stroke();
                 energyCtx.setLineDash([]);
 
-                // الأعمدة الثلاثة: KE, PE, E
                 const bars = [
-                    { label: 'طاقة الحركة', sub: 'KE', val: ke, color1: '#10b981', color2: '#059669' },
-                    { label: 'طاقة الوضع', sub: 'PE', val: pe, color1: '#3b82f6', color2: '#2563eb' },
-                    { label: 'الطاقة الكلية', sub: 'E', val: totalE, color1: '#8b5cf6', color2: '#6d28d9' }
+                    { label: 'طاقة الحركة', sub: 'KE', val: ke, color1: '#34d399', color2: '#059669' },
+                    { label: 'طاقة الوضع', sub: 'PE', val: pe, color1: '#38bdf8', color2: '#1d4ed8' },
+                    { label: 'الطاقة الكلية', sub: 'E', val: totalE, color1: '#a78bfa', color2: '#6d28d9' }
                 ];
 
                 const colSlot = chartW / bars.length;
-                const barW = Math.min(48, colSlot * 0.58);
+                const barW = Math.min(50, colSlot * 0.58);
 
                 bars.forEach((bar, idx) => {
                     const centerX = padLeft + colSlot * (idx + 0.5);
@@ -1088,109 +1724,102 @@
                     const barH = Math.max(0, (bar.val / maxInitialE) * chartH);
                     const barY = padTop + chartH - barH;
 
-                    // تدرج العمود
                     const grad = energyCtx.createLinearGradient(0, barY, 0, padTop + chartH);
                     grad.addColorStop(0, bar.color1);
                     grad.addColorStop(1, bar.color2);
 
                     energyCtx.fillStyle = grad;
-                    energyCtx.beginPath();
-                    energyCtx.roundRect(barX, barY, barW, barH, [6, 6, 0, 0]);
+                    energyCtx.shadowColor = bar.color1;
+                    energyCtx.shadowBlur = 8;
+                    drawRoundedRect(energyCtx, barX, barY, barW, barH, [6, 6, 0, 0]);
                     energyCtx.fill();
+                    energyCtx.shadowBlur = 0;
 
-                    // القيمة الرقمية أعلى العمود
-                    energyCtx.fillStyle = '#1e293b';
-                    energyCtx.font = 'bold 11px "JetBrains Mono", monospace';
+                    energyCtx.fillStyle = '#f1f5f9';
+                    energyCtx.font = `bold 11px ${FONT_MONO}`;
                     energyCtx.textAlign = 'center';
-                    energyCtx.fillText(`${bar.val.toFixed(1)}`, centerX, barY - 9);
+                    energyCtx.fillText(`${bar.val.toFixed(1)}`, centerX, barY - 10);
 
-                    // التسمية أسفل العمود
-                    energyCtx.fillStyle = '#334155';
-                    energyCtx.font = 'bold 11px "Cairo", sans-serif';
-                    energyCtx.fillText(bar.label, centerX, padTop + chartH + 14);
-                    
-                    energyCtx.fillStyle = '#64748b';
-                    energyCtx.font = '600 10px "JetBrains Mono", monospace';
-                    energyCtx.fillText(`(${bar.sub})`, centerX, padTop + chartH + 28);
+                    energyCtx.fillStyle = '#e2e8f0';
+                    energyCtx.font = `bold 11px ${FONT_SANS}`;
+                    energyCtx.fillText(bar.label, centerX, padTop + chartH + 15);
+
+                    energyCtx.fillStyle = '#94a3b8';
+                    energyCtx.font = `600 10px ${FONT_MONO}`;
+                    energyCtx.fillText(`(${bar.sub})`, centerX, padTop + chartH + 30);
                 });
 
                 energyCtx.restore();
             }
 
             // ==========================================
-            // 9. رسم المنحنيات الجيبية مع الزمن (Time-Series)
+            // 9. رسم المنحنيات الجيبية مع الزمن (Dark Mode)
             // ==========================================
             function renderTimeGraph() {
+                if (graphWidth <= 0 || graphHeight <= 0) return;
                 graphCtx.clearRect(0, 0, graphWidth, graphHeight);
 
-                const padTop = 18;
-                const padBottom = 26;
-                const padLeft = 36;
+                const padTop = 20;
+                const padBottom = 28;
+                const padLeft = 42;
                 const padRight = 18;
-                const plotW = graphWidth - padLeft - padRight;
-                const plotH = graphHeight - padTop - padBottom;
+                const plotW = Math.max(10, graphWidth - padLeft - padRight);
+                const plotH = Math.max(10, graphHeight - padTop - padBottom);
                 const centerY = padTop + plotH / 2;
 
-                // حساب القيم العظمى لتطبيع المنحنيات بصرياً داخل الرسم البياني
                 const omega = Math.sqrt(state.k / state.m);
                 const maxX = Math.max(0.2, state.A);
                 const maxV = Math.max(0.5, omega * maxX);
                 const maxA = Math.max(1.0, omega * omega * maxX);
 
-                // رسم الشبكة ومحور الزمن الأفقي (t = 0)
                 graphCtx.save();
-                graphCtx.strokeStyle = '#e2e8f0';
-                graphCtx.lineWidth = 1;
-
-                // خطوط أفقية (+100%, +50%, 0, -50%, -100%)
                 [-1, -0.5, 0, 0.5, 1].forEach(level => {
                     const y = centerY - level * (plotH * 0.44);
                     graphCtx.beginPath();
-                    graphCtx.strokeStyle = level === 0 ? '#94a3b8' : '#e2e8f0';
+                    graphCtx.strokeStyle = level === 0 ? '#64748b' : 'rgba(51, 65, 85, 0.42)';
                     graphCtx.lineWidth = level === 0 ? 1.5 : 1;
                     graphCtx.moveTo(padLeft, y);
                     graphCtx.lineTo(graphWidth - padRight, y);
                     graphCtx.stroke();
                 });
 
-                // تسميات المحور الرأسي
-                graphCtx.fillStyle = '#64748b';
-                graphCtx.font = '600 10px "Cairo", sans-serif';
+                graphCtx.fillStyle = '#94a3b8';
+                graphCtx.font = `600 10px ${FONT_SANS}`;
                 graphCtx.textAlign = 'right';
                 graphCtx.textBaseline = 'middle';
-                graphCtx.fillText('+أقصى', padLeft - 5, centerY - plotH * 0.44);
-                graphCtx.fillText('0', padLeft - 5, centerY);
-                graphCtx.fillText('-أقصى', padLeft - 5, centerY + plotH * 0.44);
+                graphCtx.fillText('+أقصى', padLeft - 6, centerY - plotH * 0.44);
+                graphCtx.fillText('0', padLeft - 6, centerY);
+                graphCtx.fillText('-أقصى', padLeft - 6, centerY + plotH * 0.44);
 
-                // تحديد النطاق الزمني المعروض
                 const endTime = Math.max(state.maxHistoryTime, state.t);
                 const startTime = endTime - state.maxHistoryTime;
 
-                // خطوط الزمن الرأسية وتسميات الثواني
                 const firstSec = Math.ceil(startTime);
                 const lastSec = Math.floor(endTime);
                 graphCtx.textAlign = 'center';
                 for (let s = firstSec; s <= lastSec; s++) {
                     const px = padLeft + ((s - startTime) / state.maxHistoryTime) * plotW;
-                    graphCtx.strokeStyle = '#e2e8f0';
+                    graphCtx.strokeStyle = 'rgba(51, 65, 85, 0.35)';
                     graphCtx.lineWidth = 1;
                     graphCtx.beginPath();
                     graphCtx.moveTo(px, padTop);
                     graphCtx.lineTo(px, padTop + plotH);
                     graphCtx.stroke();
 
-                    graphCtx.fillStyle = '#64748b';
-                    graphCtx.font = '600 10px "JetBrains Mono", monospace';
-                    graphCtx.fillText(`${s}s`, px, padTop + plotH + 14);
+                    graphCtx.fillStyle = '#94a3b8';
+                    graphCtx.font = `600 10px ${FONT_MONO}`;
+                    graphCtx.fillText(`${s}s`, px, padTop + plotH + 15);
                 }
 
-                // دالة مساعدة لرسم منحنى متصل
                 function plotCurve(key, maxVal, color, lineWidth = 2.4) {
                     if (state.history.length < 2) return;
+                    graphCtx.save();
                     graphCtx.beginPath();
                     graphCtx.strokeStyle = color;
                     graphCtx.lineWidth = lineWidth;
                     graphCtx.lineJoin = 'round';
+                    graphCtx.shadowColor = color;
+                    graphCtx.shadowBlur = 7;
 
                     let started = false;
                     for (let i = 0; i < state.history.length; i++) {
@@ -1209,7 +1838,6 @@
                     }
                     graphCtx.stroke();
 
-                    // نقطة مضيئة عند اللحظة الحالية
                     const lastPt = state.history[state.history.length - 1];
                     if (lastPt && lastPt.t >= startTime) {
                         const lx = padLeft + ((lastPt.t - startTime) / state.maxHistoryTime) * plotW;
@@ -1218,24 +1846,25 @@
 
                         graphCtx.fillStyle = color;
                         graphCtx.beginPath();
-                        graphCtx.arc(lx, ly, 4, 0, Math.PI * 2);
+                        graphCtx.arc(lx, ly, 4.5, 0, Math.PI * 2);
                         graphCtx.fill();
+                        graphCtx.shadowBlur = 0;
                         graphCtx.strokeStyle = '#ffffff';
                         graphCtx.lineWidth = 1.5;
                         graphCtx.stroke();
                     }
+                    graphCtx.restore();
                 }
 
-                // رسم المنحنيات المفعّلة
-                if (state.showGraphA) plotCurve('a', maxA, '#e11d48', 2.0);
-                if (state.showGraphV) plotCurve('v', maxV, '#059669', 2.2);
-                if (state.showGraphX) plotCurve('x', maxX, '#2563eb', 2.6);
+                if (state.showGraphA) plotCurve('a', maxA, '#fb7185', 2.1);
+                if (state.showGraphV) plotCurve('v', maxV, '#34d399', 2.3);
+                if (state.showGraphX) plotCurve('x', maxX, '#38bdf8', 2.7);
 
                 graphCtx.restore();
             }
 
             // ==========================================
-            // 10. ربط أحداث لوحة التحكم (Event Listeners)
+            // 10. ربط أحداث لوحة التحكم
             // ==========================================
             sliderK.addEventListener('input', (e) => {
                 state.k = parseFloat(e.target.value);
@@ -1266,21 +1895,18 @@
                 updateReadoutsUI();
             });
 
-            // أزرار التشغيل
             function setPlayingState(playing) {
                 state.isPlaying = playing;
                 if (playing) {
                     iconPause.classList.remove('hidden');
                     iconPlay.classList.add('hidden');
                     textPlayPause.textContent = 'إيقاف مؤقت';
-                    btnPlayPause.classList.replace('bg-emerald-600', 'bg-blue-600');
-                    btnPlayPause.classList.replace('hover:bg-emerald-700', 'hover:bg-blue-700');
+                    btnPlayPause.classList.remove('is-paused');
                 } else {
                     iconPause.classList.add('hidden');
                     iconPlay.classList.remove('hidden');
                     textPlayPause.textContent = 'تشغيل';
-                    btnPlayPause.classList.replace('bg-blue-600', 'bg-emerald-600');
-                    btnPlayPause.classList.replace('hover:bg-blue-700', 'hover:bg-emerald-700');
+                    btnPlayPause.classList.add('is-paused');
                 }
             }
 
@@ -1292,7 +1918,6 @@
                 if (state.isPlaying) {
                     setPlayingState(false);
                 }
-                // تقدم خطوة زمنية دقيقة مقدارها 0.02 ثانية
                 const subSteps = 4;
                 const dt = 0.02 / subSteps;
                 for (let i = 0; i < subSteps; i++) {
@@ -1303,13 +1928,8 @@
 
             btnSlow.addEventListener('click', () => {
                 state.isSlowMo = !state.isSlowMo;
-                if (state.isSlowMo) {
-                    btnSlow.classList.add('bg-amber-100', 'border-amber-400', 'text-amber-900');
-                    btnSlow.classList.remove('bg-white', 'text-slate-700');
-                } else {
-                    btnSlow.classList.remove('bg-amber-100', 'border-amber-400', 'text-amber-900');
-                    btnSlow.classList.add('bg-white', 'text-slate-700');
-                }
+                btnSlow.setAttribute('data-active', state.isSlowMo ? 'true' : 'false');
+                btnSlow.classList.toggle('slow-active', state.isSlowMo);
             });
 
             btnReset.addEventListener('click', () => {
@@ -1317,7 +1937,6 @@
                 setPlayingState(true);
             });
 
-            // مربعات الاختيار للمتجهات والرسوم البيانية
             chkVecX.addEventListener('change', (e) => state.showVecX = e.target.checked);
             chkVecV.addEventListener('change', (e) => state.showVecV = e.target.checked);
             chkVecA.addEventListener('change', (e) => state.showVecA = e.target.checked);
@@ -1336,12 +1955,10 @@
                 let frameDt = (timestamp - lastTimestamp) / 1000;
                 lastTimestamp = timestamp;
 
-                // حماية من القفزات الزمنية عند تبديل التبويبات
                 if (frameDt > 0.05) frameDt = 0.05;
 
                 if (state.isPlaying && !state.isDragging) {
                     const effectiveDt = state.isSlowMo ? frameDt * 0.25 : frameDt;
-                    // تقسيم الخطوة الزمنية إلى خطوات فرعية لثبات عالٍ مع ثابت زنبرك كبير
                     const subSteps = 6;
                     const dt = effectiveDt / subSteps;
                     for (let i = 0; i < subSteps; i++) {
@@ -1357,12 +1974,18 @@
                 requestAnimationFrame(animate);
             }
 
-            // التهيئة عند تحميل الصفحة
-            window.onload = function() {
+            function init() {
                 resizeCanvases();
                 resetSimulation(true);
                 requestAnimationFrame(animate);
-            };
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', init);
+            } else {
+                init();
+            }
+            window.addEventListener('load', resizeCanvases);
         })();
     </script>
 </body>
