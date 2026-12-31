@@ -1,5 +1,5 @@
 /* Service Worker — مكتبة محاكيات الفيزياء والعلوم */
-const CACHE_NAME = 'physics-hub-v1';
+const CACHE_NAME = 'physics-hub-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
